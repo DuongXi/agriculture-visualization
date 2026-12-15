@@ -1,0 +1,11 @@
+1. Vùng Đồng bằng sông Hồng cũ (11 tỉnh, thành phố)
+
+Bao gồm 2 thành phố trực thuộc Trung ương và 9 tỉnh:
+• Trung ương: Hà Nội, Hải Phòng.
+• Các tỉnh: Vĩnh Phúc, Bắc Ninh, Quảng Ninh, Hải Dương, Hưng Yên, Thái Bình, Hà Nam, Nam Định, Ninh Bình.
+
+2. Vùng Đồng bằng sông Cửu Long cũ (13 tỉnh, thành phố)
+
+Bao gồm 1 thành phố trực thuộc Trung ương và 12 tỉnh:
+• Trung ương: Cần Thơ.
+• Các tỉnh: Long An, Tiền Giang, Bến Tre, Trà Vinh, Vĩnh Long, Đồng Tháp, An Giang, Kiên Giang, Hậu Giang, Sóc Trăng, Bạc Liêu, Cà Mau.
