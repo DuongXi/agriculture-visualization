@@ -1,8 +1,16 @@
 # Bản đồ Việt Nam tương tác
 
 Ứng dụng demo Streamlit hiển thị bản đồ và các chỉ số theo tỉnh/thành tại Việt Nam.
-Có thể chọn năm, mùa vụ và chỉ tiêu lúa từ `rice_yeild/Data/Silver/mekong_rice.csv`,
+Có thể chọn năm, mùa vụ và chỉ tiêu lúa từ các bảng Gold đã được chuẩn hóa,
 chọn tỉnh trên bản đồ để xem diện tích, sản lượng, năng suất và điều kiện khí hậu.
+
+Dữ liệu dashboard Gold được nối theo khóa `province_id + year + season_id`:
+
+- `rice_yeild/Data/Gold/gold_rice_production.csv`
+- `rice_yeild/Data/Gold/gold_agroclimate_season.csv`
+- `rice_yeild/Data/Gold/dim_province.csv`
+- `rice_yeild/Data/Gold/gold_mekong_climate_yield_coordinates.csv`
+- `geo/mekong_rice_gold.geojson`
 Tab **Hai vùng** hiển thị Đồng bằng sông Cửu Long và Đồng bằng sông Hồng từ file
 `geo/vietnam_two_regions.geojson`, theo địa giới hành chính cũ trước sáp nhập 2025.
 

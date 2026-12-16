@@ -20,6 +20,9 @@ TWO_REGIONS_PATH = Path(__file__).parent / "geo/vietnam_two_regions.geojson"
 RICE_PATH = Path(__file__).parent / "rice_yeild/Data/Silver/mekong_rice.csv"
 RICE_GEO_PATH = Path(__file__).parent / "rice_yeild/Data/Silver/mekong_rice.geojson"
 GADM_PATH = Path(__file__).parent / "gadm41_VNM_1.json.zip"
+GOLD_RICE_PATH = Path(__file__).parent / "rice_yeild/Data/Gold/gold_rice_production.csv"
+GOLD_AGROCLIMATE_PATH = Path(__file__).parent / "rice_yeild/Data/Gold/gold_agroclimate_season.csv"
+GOLD_COORDINATES_PATH = Path(__file__).parent / "rice_yeild/Data/Gold/dim_province.csv"
     
 # Vùng của 34 tỉnh/thành (theo cơ cấu hành chính từ 2025)
 REGIONS = {
@@ -195,7 +198,7 @@ def build_temporal_map_assets():
     )
 
 
-def _normalize_rice_rows(selected: pd.DataFrame) -> pd.DataFrame:
+def _normalize_gold_rows(selected: pd.DataFrame) -> pd.DataFrame:
     geo_names = {
         normalize_ascii(feature["properties"]["Name"]): feature["properties"]["Name"]
         for feature in GEO["features"]
@@ -203,26 +206,28 @@ def _normalize_rice_rows(selected: pd.DataFrame) -> pd.DataFrame:
 
     rows = []
     for _, record in selected.iterrows():
-        province = str(record["tinh_thanh"])
+        province = str(record["province_name"])
         province_key = normalize_ascii(province)
         if province_key not in geo_names:
             continue
 
-        area = _safe_float(record["dien_tich"])
-        prod = _safe_float(record["san_luong"])
-        yield_val = round(prod / area, 2) if (area is not None and prod is not None and area > 0) else None
+        area = _safe_float(record["area_kha"])
+        prod = _safe_float(record["production_kt"])
+        yield_val = _safe_float(record["yield_qt_ha"])
+        if yield_val is not None:
+            yield_val = round(yield_val / 10.0, 2)
 
         rows.append({
             "Name": geo_names[province_key],
             "tinh": province,
             "vung": "Đồng bằng sông Cửu Long",
-            "nam": int(record["nam"]),
+            "nam": int(record["year"]),
             "dien_tich": area,
             "san_luong": prod,
-            "gio_nang": _safe_float(record["tổng số giờ nắng"]),
-            "luong_mua": _safe_float(record["tổng lượng mưa"]),
-            "do_am": _safe_float(record["độ ẩm trung bình"]),
-            "nhiet_do": _safe_float(record["nhiệt độ trung bình"]),
+            "gio_nang": _safe_float(record["sunshine_hours"]),
+            "luong_mua": _safe_float(record["rainfall_mm_silver"]),
+            "do_am": _safe_float(record["rh_pct_silver"]),
+            "nhiet_do": _safe_float(record["t2m_mean_c_silver"]),
             "nang_suat": yield_val,
         })
 
@@ -231,16 +236,58 @@ def _normalize_rice_rows(selected: pd.DataFrame) -> pd.DataFrame:
 
 @st.cache_data
 def load_rice_data(year: int, season: str) -> pd.DataFrame:
-    rice = pd.read_csv(RICE_PATH)
-    selected = rice[(rice["nam"] == year) & (rice["mua_vu"] == season)].copy()
-    return _normalize_rice_rows(selected)
+    season_id = "s1" if season == "dong_xuan" else "s2"
+    rice = pd.read_csv(GOLD_RICE_PATH)
+    climate = pd.read_csv(GOLD_AGROCLIMATE_PATH)
+    coordinates = pd.read_csv(GOLD_COORDINATES_PATH)
+
+    selected = rice[
+        (rice["year"] == year)
+        & (rice["season_id"] == season_id)
+        & (rice["region"] == "Mekong")
+    ].copy()
+    climate = climate[
+        (climate["province_id"].isin(selected["province_id"]))
+        & (climate["year"] == year)
+        & (climate["season_id"] == season_id)
+    ]
+
+    joined = selected.merge(
+        climate,
+        on=["province_id", "year", "season_id"],
+        how="left",
+    ).merge(
+        coordinates[["province_id", "province_name", "latitude", "longitude"]],
+        on="province_id",
+        how="left",
+    )
+    return _normalize_gold_rows(joined)
 
 
 @st.cache_data
 def load_all_rice_data(season: str) -> pd.DataFrame:
-    rice = pd.read_csv(RICE_PATH)
-    selected = rice[rice["mua_vu"] == season].copy()
-    return _normalize_rice_rows(selected)
+    season_id = "s1" if season == "dong_xuan" else "s2"
+    rice = pd.read_csv(GOLD_RICE_PATH)
+    climate = pd.read_csv(GOLD_AGROCLIMATE_PATH)
+    coordinates = pd.read_csv(GOLD_COORDINATES_PATH)
+
+    selected = rice[
+        (rice["season_id"] == season_id)
+        & (rice["region"] == "Mekong")
+    ].copy()
+    joined = selected.merge(
+        climate[
+            ["province_id", "year", "season_id", "sunshine_hours",
+             "rainfall_mm_silver", "rh_pct_silver", "t2m_mean_c_silver"]
+        ],
+        on=["province_id", "year", "season_id"],
+        how="left",
+    ).merge(
+        coordinates[["province_id", "province_name", "latitude", "longitude"]],
+        on="province_id",
+        how="left",
+    )
+    return _normalize_gold_rows(joined)
 
 
 geo, view = load_geo()
@@ -255,8 +302,8 @@ view_mode = st.sidebar.radio(
 )
 is_temporal = view_mode == "Dịch chuyển theo thời gian (60fps)"
 
-rice_source = pd.read_csv(RICE_PATH)
-years = sorted(rice_source["nam"].unique().tolist())
+rice_source = pd.read_csv(GOLD_RICE_PATH)
+years = sorted(rice_source["year"].unique().tolist())
 year = st.sidebar.selectbox(
     "Năm",
     years,
@@ -305,9 +352,9 @@ if lo >= hi:
     hi = lo + 1.0
 value_range = st.sidebar.slider("Khoảng giá trị", lo, hi, (lo, hi))
 
-palette = st.sidebar.selectbox("Bảng màu", ["YlOrRd", "Viridis", "Blues", "Plasma", "Turbo", "Greens"])
-opacity = st.sidebar.slider("Độ đậm của màu", 0.3, 1.0, 0.85)
-use_log = st.sidebar.checkbox("Thang log (khi chênh lệch quá lớn)", value=False)
+palette = "YlOrRd"
+opacity = 0.85
+use_log = False
 
 fdf = df[df[metric].between(*value_range)].reset_index(drop=True)
 others = df[~df["Name"].isin(fdf["Name"])]
@@ -320,7 +367,8 @@ def render_temporal_map():
     st.title("🇻🇳 Dịch chuyển Heatmap Đồng bằng sông Cửu Long (1995–2024)")
     st.caption(
         f"Mùa vụ: **{season_label}** · Chỉ tiêu: **{metric_label}**. "
-        "Nội suy mượt bậc 3 (60fps) trên nền WebGL MapLibre, khóa thang màu toàn giai đoạn để thấy rõ sự dịch chuyển."
+        "Dữ liệu Gold được nối với tọa độ tỉnh qua province_id; "
+        "nội suy mượt bậc 3 (60fps) trên nền WebGL MapLibre."
     )
 
     provinces_geo, heat_grid_geo, prov_meta = build_temporal_map_assets()
@@ -369,8 +417,8 @@ def render_temporal_map():
 def render_map():
     st.title("🇻🇳 Bản đồ lúa Đồng bằng sông Cửu Long")
     st.caption(
-        f"Dữ liệu Silver Mekong Rice: năm {year}, {season_label}. "
-        "Các tỉnh được hiển thị theo ranh giới GeoJSON hiện có."
+        f"Dữ liệu Gold Mekong Rice: năm {year}, {season_label}. "
+        "Năng suất và khí hậu được nối theo province_id, năm và mùa vụ."
     )
 
     if fdf.empty:
