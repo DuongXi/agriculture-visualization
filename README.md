@@ -4,6 +4,7 @@
 Có thể chọn năm, mùa vụ và chỉ tiêu lúa từ các bảng Gold đã được chuẩn hóa,
 chọn tỉnh trên bản đồ để xem diện tích, sản lượng, năng suất và điều kiện khí hậu.
 
+Tạo folder rice_yield\Gold và cho datasets từ Drive vào.
 Dữ liệu dashboard Gold được nối theo khóa `province_id + year + season_id`:
 
 - `rice_yield/Gold/fact_rice_production.csv`
