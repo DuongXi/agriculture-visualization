@@ -339,6 +339,23 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .legend-no-data {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .legend-no-data span {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: #e2e8f0;
+  }
+
   .map-reset-btn {
     position: absolute;
     top: 12px;
@@ -653,6 +670,9 @@
           <span id="leg-mid"></span>
           <span id="leg-max"></span>
         </div>
+        <div id="legend-no-data" class="legend-no-data">
+          <span></span>Không có dữ liệu
+        </div>
       </div>
       <button type="button" id="map-reset-cam" class="map-reset-btn">↩ Toàn vùng ĐBSCL</button>
       <div id="centroid-pill" class="centroid-pill">
@@ -719,6 +739,29 @@
   const globalMin = DATA.global_min;
   const globalMax = DATA.global_max;
   const isSumAgg = DATA.agg_mode === "sum";
+  const harvestColors = {
+    poor: "#dc2626",
+    average: "#facc15",
+    bountiful: "#16a34a",
+  };
+  const harvestTolerance = DATA.harvest_tolerance_percent / 100;
+
+  function getYieldBaseline(pid, tYear) {
+    const yearIndex = Math.max(0, Math.min(
+      nYears - 1,
+      Math.floor(tYear - minYear),
+    ));
+    return provinces[pid].yield_baselines[yearIndex];
+  }
+
+  function classifyHarvest(pid, value, tYear) {
+    if (value === null || value === undefined || Number.isNaN(value)) return null;
+    const baseline = getYieldBaseline(pid, tYear);
+    if (!baseline || baseline.average === null || baseline.average <= 0) return null;
+    if (value < baseline.average * (1 - harvestTolerance)) return "poor";
+    if (value > baseline.average * (1 + harvestTolerance)) return "bountiful";
+    return "average";
+  }
 
   // Precompute hex -> rgb for fast 60fps interpolation
   const rgbStops = colors.map(hex => {
@@ -907,11 +950,24 @@
 
   // Build Legend
   document.getElementById("legend-metric").textContent = DATA.metric_label;
-  document.getElementById("legend-badge").textContent = useLog ? "Thang log" : DATA.unit;
-  document.getElementById("legend-bar").style.background = `linear-gradient(to right, ${colors.join(", ")})`;
-  document.getElementById("leg-min").textContent = formatNumber(globalMin);
-  document.getElementById("leg-mid").textContent = formatNumber((globalMin + globalMax) / 2);
-  document.getElementById("leg-max").textContent = formatNumber(globalMax);
+  if (DATA.harvest_classification) {
+    document.getElementById("legend-badge").textContent =
+      `So với ${DATA.baseline_window_years} năm trước`;
+    document.getElementById("legend-bar").style.background =
+      `linear-gradient(to right, ${harvestColors.poor} 0%, ${harvestColors.poor} 33%, ` +
+      `${harvestColors.average} 33%, ${harvestColors.average} 66%, ` +
+      `${harvestColors.bountiful} 66%, ${harvestColors.bountiful} 100%)`;
+    document.getElementById("leg-min").textContent = "Kém (<90%)";
+    document.getElementById("leg-mid").textContent = "Trung bình (±10%)";
+    document.getElementById("leg-max").textContent = "Bội thu (>110%)";
+    document.getElementById("legend-no-data").style.display = "flex";
+  } else {
+    document.getElementById("legend-badge").textContent = useLog ? "Thang log" : DATA.unit;
+    document.getElementById("legend-bar").style.background = `linear-gradient(to right, ${colors.join(", ")})`;
+    document.getElementById("leg-min").textContent = formatNumber(globalMin);
+    document.getElementById("leg-mid").textContent = formatNumber((globalMin + globalMax) / 2);
+    document.getElementById("leg-max").textContent = formatNumber(globalMax);
+  }
 
   // Build Timeline Year Ticks
   const ticksEl = document.getElementById("ticks");
@@ -1012,7 +1068,7 @@
   let isPlaying = !prefersReducedMotion;
   let speed = 1.3; // years per second
   let loopEnabled = true;
-  let displayMode = "hybrid"; // "hybrid" | "heatmap" | "choropleth"
+  let displayMode = DATA.harvest_classification ? "choropleth" : "hybrid";
   let showTrail = false;
   let selectedPid = null;
   let hoveredPid = null;
@@ -1029,6 +1085,9 @@
   const centroidText = document.getElementById("centroid-text");
   const tooltip = document.getElementById("map-tooltip");
   if (centroidPill) centroidPill.style.display = "none";
+  if (DATA.harvest_classification) {
+    document.querySelector('[aria-label="Kiểu hiển thị bản đồ"]').style.display = "none";
+  }
 
   slider.min = minYear;
   slider.max = maxYear;
@@ -1163,6 +1222,7 @@
   let provinceSvgOverlay = null;
   const provinceSvgPaths = [];
   const latestSvgNorms = new Array(nProv).fill(null);
+  const latestSvgColors = new Array(nProv).fill(null);
   const latestSvgVisible = new Array(nProv).fill(false);
 
   function geometryToProjectedPath(geometry) {
@@ -1214,9 +1274,10 @@
       item.path.setAttribute("d", geometryToProjectedPath(item.geometry));
       const norm = latestSvgNorms[item.pid];
       const visible = latestSvgVisible[item.pid];
-      item.path.setAttribute("fill", visible && norm !== null
-        ? samplePalette(norm)
-        : "#e2e8f0");
+      const color = DATA.harvest_classification
+        ? latestSvgColors[item.pid]
+        : (norm !== null ? samplePalette(norm) : null);
+      item.path.setAttribute("fill", visible && color ? color : "#e2e8f0");
       item.path.setAttribute("fill-opacity", visible
         ? Math.max(0.42, baseOpacity)
         : "0.55");
@@ -1239,8 +1300,10 @@
 
   function applyLayerVisibility() {
     if (!mapReady) return;
-    const showChoro = displayMode === "hybrid" || displayMode === "choropleth";
-    const showHeat = displayMode === "hybrid" || displayMode === "heatmap";
+    const showChoro = DATA.harvest_classification
+      || displayMode === "hybrid" || displayMode === "choropleth";
+    const showHeat = !DATA.harvest_classification
+      && (displayMode === "hybrid" || displayMode === "heatmap");
 
     map.setPaintProperty(
       "provinces-fill",
@@ -1346,12 +1409,19 @@
       type: "fill",
       source: "provinces",
       paint: {
-        "fill-color": [
-          "case",
-          ["==", ["feature-state", "visible"], false],
-          "#e2e8f0",
-          ["interpolate", ["linear"], ["coalesce", ["feature-state", "t"], 0], ...buildInterpolatedStops(colors)],
-        ],
+        "fill-color": DATA.harvest_classification
+          ? [
+              "case",
+              ["==", ["feature-state", "visible"], false],
+              "#e2e8f0",
+              ["coalesce", ["feature-state", "harvest_color"], "#e2e8f0"],
+            ]
+          : [
+              "case",
+              ["==", ["feature-state", "visible"], false],
+              "#e2e8f0",
+              ["interpolate", ["linear"], ["coalesce", ["feature-state", "t"], 0], ...buildInterpolatedStops(colors)],
+            ],
         "fill-opacity": Math.max(0.22, baseOpacity * 0.42),
       },
     });
@@ -1528,10 +1598,25 @@
       const sign = pct >= 0 ? "+" : "";
       deltaHtml = `<div class="tt-meta">So với ${base.year}: ${sign}${pct.toFixed(1)}%</div>`;
     }
+    let harvestHtml = "";
+    if (DATA.harvest_classification) {
+      const baseline = getYieldBaseline(pid, currentTime);
+      const status = classifyHarvest(pid, v, currentTime);
+      const statusLabels = {
+        poor: "Kém",
+        average: "Trung bình",
+        bountiful: "Bội thu",
+      };
+      harvestHtml = baseline && baseline.average !== null
+        ? `<div class="tt-meta">Mức thu hoạch: ${statusLabels[status] || "Không có dữ liệu"} · ` +
+          `TB ${baseline.years} năm trước: ${formatNumber(baseline.average)} tấn/ha</div>`
+        : `<div class="tt-meta">Chưa có dữ liệu các năm trước để phân loại</div>`;
+    }
     tooltip.innerHTML = `
       <div class="tt-name">${p.name}</div>
       <div class="tt-val">${v !== null ? formatNumber(v) + " " + DATA.unit : "Không có dữ liệu"}</div>
       <div class="tt-meta">Xếp hạng: ${rank ? "#" + rank + "/" + nProv : "—"} · Năm ${Math.round(currentTime)}</div>
+      ${harvestHtml}
       ${deltaHtml}
     `;
   }
@@ -1561,6 +1646,11 @@
 
       const inRange = v !== null && v >= filterMin && v <= filterMax;
       const norm = inRange ? normalizeVal(v) : null;
+      const harvestStatus = DATA.harvest_classification ? classifyHarvest(i, v, tYear) : null;
+      const harvestColor = harvestStatus ? harvestColors[harvestStatus] : null;
+      latestSvgColors[i] = harvestColor;
+      latestSvgNorms[i] = norm;
+      latestSvgVisible[i] = DATA.harvest_classification ? v !== null : inRange;
 
       if (v !== null && inRange) {
         aggSum += v;
@@ -1570,7 +1660,11 @@
       if (mapReady) {
         map.setFeatureState(
           { source: "provinces", id: i },
-          { t: norm !== null ? norm : 0, visible: inRange }
+          {
+            t: norm !== null ? norm : 0,
+            visible: DATA.harvest_classification ? v !== null : inRange,
+            harvest_color: harvestColor,
+          }
         );
       }
     }
@@ -1653,7 +1747,14 @@
       const norm = v !== null ? normalizeVal(v) : 0;
       const pctW = v !== null ? Math.max(2, (v / maxForBar) * 100) : 0;
       row.fillEl.style.width = `${Math.min(100, pctW).toFixed(1)}%`;
-      row.fillEl.style.background = v !== null ? samplePalette(norm) : "#cbd5e1";
+      const harvestStatus = DATA.harvest_classification
+        ? classifyHarvest(pid, v, currentTime)
+        : null;
+      row.fillEl.style.background = v !== null
+        ? (DATA.harvest_classification
+          ? (harvestColors[harvestStatus] || "#cbd5e1")
+          : samplePalette(norm))
+        : "#cbd5e1";
     });
 
     // Regional KPI

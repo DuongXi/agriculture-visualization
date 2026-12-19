@@ -12,17 +12,22 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from temporal_heatmap import build_temporal_heatmap_html
+from harvest_classification import (
+    HARVEST_TOLERANCE,
+    calculate_trailing_yield_baselines,
+    classify_yield,
+)
 
 st.set_page_config(page_title="Bản đồ Việt Nam theo tỉnh", layout="wide")
 
 GEO_PATH = Path(__file__).parent / "geo/Provinces_included_Paracel_SpratlyIslands_combine.geojson"
 TWO_REGIONS_PATH = Path(__file__).parent / "geo/vietnam_two_regions.geojson"
-RICE_PATH = Path(__file__).parent / "rice_yeild/Data/Silver/mekong_rice.csv"
-RICE_GEO_PATH = Path(__file__).parent / "rice_yeild/Data/Silver/mekong_rice.geojson"
+RICE_PATH = Path(__file__).parent / "rice_yield/Silver/mekong_rice.csv"
+RICE_GEO_PATH = Path(__file__).parent / "rice_yield/Silver/mekong_rice.geojson"
 GADM_PATH = Path(__file__).parent / "gadm41_VNM_1.json.zip"
-GOLD_RICE_PATH = Path(__file__).parent / "rice_yeild/Data/Gold/gold_rice_production.csv"
-GOLD_AGROCLIMATE_PATH = Path(__file__).parent / "rice_yeild/Data/Gold/gold_agroclimate_season.csv"
-GOLD_COORDINATES_PATH = Path(__file__).parent / "rice_yeild/Data/Gold/dim_province.csv"
+GOLD_RICE_PATH = Path(__file__).parent / "rice_yield/Gold/fact_rice_production.csv"
+GOLD_AGROCLIMATE_PATH = Path(__file__).parent / "rice_yield/Gold/fact_agroclimate_season.csv"
+GOLD_COORDINATES_PATH = Path(__file__).parent / "rice_yield/Gold/dim_province.csv"
     
 # Vùng của 34 tỉnh/thành (theo cơ cấu hành chính từ 2025)
 REGIONS = {
@@ -339,18 +344,37 @@ METRIC_META = {
     "nhiet_do": {"unit": "°C", "decimals": 1, "agg_mode": "mean"},
 }
 
-metric_label = st.sidebar.selectbox("Chỉ tiêu hiển thị", list(METRICS))
+metric_label = st.sidebar.selectbox(
+    "Chỉ tiêu hiển thị",
+    list(METRICS),
+    index=list(METRICS).index("Năng suất (tấn/ha)"),
+)
 metric = METRICS[metric_label]
 
 df = load_rice_data(year, season)
 all_df = load_all_rice_data(season)
+harvest_classification = metric == "nang_suat"
+baseline_window_years = (
+    st.sidebar.slider(
+        "Số năm lịch sử để so sánh",
+        min_value=1,
+        max_value=5,
+        value=3,
+        help="So sánh năng suất với các năm trước của cùng tỉnh và cùng mùa vụ.",
+    )
+    if harvest_classification else 3
+)
+yield_baselines = calculate_trailing_yield_baselines(all_df, baseline_window_years)
 range_source = all_df if is_temporal else df
 valid_series = range_source[metric].dropna()
 lo = float(valid_series.min()) if not valid_series.empty else 0.0
 hi = float(valid_series.max()) if not valid_series.empty else 1.0
 if lo >= hi:
     hi = lo + 1.0
-value_range = st.sidebar.slider("Khoảng giá trị", lo, hi, (lo, hi))
+if harvest_classification:
+    value_range = (lo, hi)
+else:
+    value_range = st.sidebar.slider("Khoảng giá trị", lo, hi, (lo, hi))
 
 palette = "YlOrRd"
 opacity = 0.85
@@ -365,11 +389,19 @@ tab_map, tab_regions, tab_powerbi = st.tabs(["Bản đồ", "Hai vùng", "Dashbo
 
 def render_temporal_map():
     st.title("🇻🇳 Dịch chuyển Heatmap Đồng bằng sông Cửu Long (1995–2024)")
-    st.caption(
-        f"Mùa vụ: **{season_label}** · Chỉ tiêu: **{metric_label}**. "
-        "Dữ liệu Gold được nối với tọa độ tỉnh qua province_id; "
-        "nội suy mượt bậc 3 (60fps) trên nền WebGL MapLibre."
-    )
+    if harvest_classification:
+        st.caption(
+            f"Mùa vụ: **{season_label}** · Năng suất: **tấn/ha**. "
+            f"Màu tỉnh so với trung bình của tối đa {baseline_window_years} năm trước "
+            "của cùng tỉnh và mùa vụ: đỏ dưới −10%, vàng trong ±10%, xanh trên +10%. "
+            "Khi chưa đủ số năm, dùng các năm có sẵn."
+        )
+    else:
+        st.caption(
+            f"Mùa vụ: **{season_label}** · Chỉ tiêu: **{metric_label}**. "
+            "Dữ liệu Gold được nối với tọa độ tỉnh qua province_id; "
+            "nội suy mượt bậc 3 (60fps) trên nền WebGL MapLibre."
+        )
 
     provinces_geo, heat_grid_geo, prov_meta = build_temporal_map_assets()
     timeline_years = sorted(all_df["nam"].unique().tolist())
@@ -378,6 +410,7 @@ def render_temporal_map():
     provinces_payload = []
     for meta in prov_meta:
         name = meta["name"]
+        province_baselines = yield_baselines.get(name, {})
         vals = []
         for yr in timeline_years:
             val = pivoted.loc[name, yr] if (name in pivoted.index and yr in pivoted.columns) else None
@@ -385,6 +418,13 @@ def render_temporal_map():
         provinces_payload.append({
             **meta,
             "values": vals,
+            "yield_baselines": [
+                {
+                    "average": province_baselines[int(yr)][0],
+                    "years": province_baselines[int(yr)][1],
+                } if int(yr) in province_baselines else {"average": None, "years": 0}
+                for yr in timeline_years
+            ],
         })
 
     meta_info = METRIC_META[metric]
@@ -401,6 +441,9 @@ def render_temporal_map():
         "global_max": hi,
         "filter_min": float(value_range[0]),
         "filter_max": float(value_range[1]),
+        "harvest_classification": harvest_classification,
+        "baseline_window_years": baseline_window_years,
+        "harvest_tolerance_percent": HARVEST_TOLERANCE * 100,
         "provinces": provinces_payload,
         "provinces_geo": provinces_geo,
         "heat_grid_geo": heat_grid_geo,
@@ -484,15 +527,72 @@ def render_map():
 
         # Lớp 1: tỉnh/thành tô màu theo chỉ tiêu (mỗi tỉnh một màu)
         z = fdf[metric].astype(float)
-        z_plot = z.apply(lambda x: math.log10(max(x, 1))) if use_log else z
+        if harvest_classification:
+            statuses = fdf.apply(
+                lambda row: classify_yield(
+                    row["nang_suat"],
+                    (
+                        yield_baselines.get(row["Name"], {}).get(year, (None, 0))[0]
+                    ),
+                ),
+                axis=1,
+            )
+            z_plot = statuses.map({"poor": 0, "average": 1, "bountiful": 2}).fillna(3)
+            colorscale = [
+                [0.0, "#dc2626"], [0.1666, "#dc2626"],
+                [0.1667, "#facc15"], [0.4999, "#facc15"],
+                [0.5, "#16a34a"], [0.8332, "#16a34a"],
+                [0.8333, "#e2e8f0"], [1.0, "#e2e8f0"],
+            ]
+            colorbar = dict(
+                title="Mức thu hoạch",
+                tickmode="array",
+                tickvals=[0, 1, 2, 3],
+                ticktext=["Kém", "Trung bình", "Bội thu", "Không có dữ liệu"],
+                thickness=12,
+            )
+            hovertext = []
+            for province, region, yield_value, status in zip(
+                fdf["Name"], fdf["vung"], z, statuses
+            ):
+                baseline, baseline_count = yield_baselines.get(
+                    province, {}
+                ).get(year, (None, 0))
+                status_label = {
+                    "poor": "Kém",
+                    "average": "Trung bình",
+                    "bountiful": "Bội thu",
+                }.get(status, "Không có dữ liệu")
+                baseline_text = (
+                    f"<br>Trung bình {baseline_count} năm trước: {baseline:,.2f} tấn/ha"
+                    if baseline is not None else "<br>Chưa có dữ liệu các năm trước"
+                )
+                hovertext.append(
+                    f"<b>{province}</b><br>{region}<br>"
+                    f"{metric_label}: {yield_value:,.2f} tấn/ha<br>"
+                    f"Mức thu hoạch: {status_label}{baseline_text}"
+                )
+        else:
+            z_plot = z.apply(lambda x: math.log10(max(x, 1))) if use_log else z
+            colorscale = palette
+            colorbar = dict(
+                title=("log10 " if use_log else "") + metric_label,
+                thickness=12,
+            )
+            hovertext = [
+                f"<b>{province}</b><br>{region}<br>{metric_label}: {value:,.0f}"
+                for province, region, value in zip(fdf["Name"], fdf["vung"], z)
+            ]
         fig.add_trace(go.Choroplethmap(
             geojson=subset_geo(tuple(fdf["Name"])), featureidkey="properties.Name",
             locations=fdf["Name"], z=z_plot,
-            colorscale=palette, marker_opacity=opacity,
+            colorscale=colorscale,
+            zmin=0 if harvest_classification else None,
+            zmax=3 if harvest_classification else None,
+            marker_opacity=opacity,
             marker=dict(line=dict(width=0.6, color="white")),
-            colorbar=dict(title=("log10 " if use_log else "") + metric_label, thickness=12),
-            hovertext=[f"<b>{t}</b><br>{v}<br>{metric_label}: {x:,.0f}"
-                       for t, v, x in zip(fdf["Name"], fdf["vung"], z)],
+            colorbar=colorbar,
+            hovertext=hovertext,
             hoverinfo="text",
             selected=dict(marker=dict(opacity=opacity)),
             unselected=dict(marker=dict(opacity=opacity)),
