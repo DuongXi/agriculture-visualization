@@ -1,28 +1,38 @@
 import json
 import math
 import unicodedata
-import zipfile
 from pathlib import Path
-from urllib.parse import urlparse
 
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 import streamlit.components.v1 as components
+from shapely.geometry import GeometryCollection, MultiPolygon, Polygon, mapping, shape
+from shapely.ops import unary_union
 
+from enviromental_issue import (
+    ENV_HEATMAP_OPTIONS,
+    REGION_NAMES,
+    SEASON_NAMES,
+    build_report,
+    build_story_dashboard_catalog,
+    load_story_data,
+)
 from temporal_heatmap import build_temporal_heatmap_html
 
 st.set_page_config(page_title="Bản đồ Việt Nam theo tỉnh", layout="wide")
 
-GEO_PATH = Path(__file__).parent / "geo/Provinces_included_Paracel_SpratlyIslands_combine.geojson"
+GEO_PATH = Path(__file__).parent / "geo/Provinces_included_Paracel_SpratlyIslands.geojson"
 TWO_REGIONS_PATH = Path(__file__).parent / "geo/vietnam_two_regions.geojson"
-RICE_PATH = Path(__file__).parent / "rice_yeild/Data/Silver/mekong_rice.csv"
-RICE_GEO_PATH = Path(__file__).parent / "rice_yeild/Data/Silver/mekong_rice.geojson"
-GADM_PATH = Path(__file__).parent / "gadm41_VNM_1.json.zip"
-GOLD_RICE_PATH = Path(__file__).parent / "rice_yeild/Data/Gold/gold_rice_production.csv"
-GOLD_AGROCLIMATE_PATH = Path(__file__).parent / "rice_yeild/Data/Gold/gold_agroclimate_season.csv"
-GOLD_COORDINATES_PATH = Path(__file__).parent / "rice_yeild/Data/Gold/dim_province.csv"
+SOIL_MAP_PATH = Path(__file__).parent / "geo/soilmap.geojson"
+RICE_PATH = Path(__file__).parent / "rice_yield/Data/Silver/mekong_rice.csv"
+RICE_GEO_PATH = Path(__file__).parent / "rice_yield/Data/Silver/mekong_rice.geojson"
+GOLD_RICE_PATH = Path(__file__).parent / "rice_yield/Data/Gold/fact_rice_production.csv"
+GOLD_AGROCLIMATE_PATH = Path(__file__).parent / "rice_yield/Data/Gold/fact_agroclimate_season.csv"
+GOLD_COORDINATES_PATH = Path(__file__).parent / "rice_yield/Data/Gold/dim_province.csv"
+GOLD_FACT_EVENTS_PATH = Path(__file__).parent / "rice_yield/Data/Gold/fact_events.csv"
+GOLD_DIM_EVENTS_PATH = Path(__file__).parent / "rice_yield/Data/Gold/dim_events.csv"
     
 # Vùng của 34 tỉnh/thành (theo cơ cấu hành chính từ 2025)
 REGIONS = {
@@ -38,68 +48,43 @@ REGIONS = {
 
 @st.cache_data
 def load_geo():
-    """Đọc GeoJSON, tính tâm + mức zoom cho từng tỉnh (chỉ tính trên phần đất liền lớn nhất)"""
-    with zipfile.ZipFile(GADM_PATH) as archive:
-        gadm = json.loads(archive.read("gadm41_VNM_1.json"))
-
-    old_mekong = {
-        "LongAn": "Long An",
-        "TienGiang": "Tiền Giang",
-        "BenTre": "Bến Tre",
-        "TraVinh": "Trà Vinh",
-        "VinhLong": "Vĩnh Long",
-        "DongThap": "Đồng Tháp",
-        "AnGiang": "An Giang",
-        "KienGiang": "Kiên Giang",
-        "HauGiang": "Hậu Giang",
-        "SocTrang": "Sóc Trăng",
-        "CanTho": "Cần Thơ",
-        "BacLieu": "Bạc Liêu",
-        "CaMau": "Cà Mau",
+    """Load province boundaries for all provinces represented in Gold rice data."""
+    province_geo = json.loads(GEO_PATH.read_text(encoding="utf-8"))
+    province_dimensions = pd.read_csv(GOLD_COORDINATES_PATH)
+    provinces_by_key = {
+        normalize_ascii(feature["properties"]["ID"]): feature
+        for feature in province_geo["features"]
     }
 
-    gadm_by_key = {}
-    for feature in gadm["features"]:
-        gadm_by_key[normalize_ascii(feature["properties"]["NAME_1"])] = feature
-
     province_features = []
-    for source_key, display_name in old_mekong.items():
-        lookup_key = normalize_ascii(source_key)
-        feature = gadm_by_key.get(lookup_key)
+    view = {}
+    for province in province_dimensions.itertuples(index=False):
+        display_name = province.province_name
+        feature = provinces_by_key.get(normalize_ascii(province.province_id))
         if feature is None:
-            raise RuntimeError(f"Không tìm thấy ranh giới GADM cho {display_name}")
+            raise RuntimeError(f"Không tìm thấy ranh giới GeoJSON cho {display_name}")
 
         province_features.append({
             "type": "Feature",
             "properties": {
                 "Name": display_name,
                 "tinh": display_name,
+                "province_id": province.province_id,
+                "region": province.region,
             },
             "geometry": feature["geometry"],
         })
+        view[display_name] = {
+            "lat": float(province.latitude),
+            "lon": float(province.longitude),
+            "zoom": 7,
+        }
 
     geo = {
         "type": "FeatureCollection",
-        "name": "Old_Mekong_Rice_Provinces",
+        "name": "Gold_Rice_Provinces",
         "features": province_features,
     }
-    view = {}
-    for f in geo["features"]:
-        best = None
-        for poly in f["geometry"]["coordinates"]:
-            xs = [p[0] for p in poly[0]]
-            ys = [p[1] for p in poly[0]]
-            box = (min(xs), max(xs), min(ys), max(ys))
-            area = (box[1] - box[0]) * (box[3] - box[2])
-            if best is None or area > best[0]:
-                best = (area, box)
-        x0, x1, y0, y1 = best[1]
-        span = max(x1 - x0, y1 - y0, 0.3)
-        view[f["properties"]["Name"]] = {
-            "lat": (y0 + y1) / 2,
-            "lon": (x0 + x1) / 2,
-            "zoom": 7,
-        }
     return geo, view
 
 
@@ -115,6 +100,45 @@ def subset_geo(names: tuple):
 def load_two_regions():
     """Đọc GeoJSON gộp hai vùng Mekong và Đồng bằng sông Hồng."""
     return json.loads(TWO_REGIONS_PATH.read_text(encoding="utf-8"))
+
+
+@st.cache_data
+def load_clipped_soil_map():
+    """Cắt các polygon loại đất theo ranh giới hai vùng đồng bằng."""
+    soil_geo = json.loads(SOIL_MAP_PATH.read_text(encoding="utf-8"))
+    regions_geo = load_two_regions()
+    clipped_features = []
+
+    for region in regions_geo["features"]:
+        region_geometry = shape(region["geometry"])
+        region_name = region["properties"]["Name"]
+        for feature in soil_geo["features"]:
+            clipped_geometry = shape(feature["geometry"]).intersection(region_geometry)
+            if clipped_geometry.is_empty:
+                continue
+
+            if isinstance(clipped_geometry, GeometryCollection):
+                polygon_parts = [
+                    part for part in clipped_geometry.geoms
+                    if isinstance(part, (Polygon, MultiPolygon))
+                ]
+                if not polygon_parts:
+                    continue
+                clipped_geometry = unary_union(polygon_parts)
+
+            if not isinstance(clipped_geometry, (Polygon, MultiPolygon)):
+                continue
+
+            clipped_features.append({
+                "type": "Feature",
+                "properties": {
+                    **feature["properties"],
+                    "region_name": region_name,
+                },
+                "geometry": json.loads(json.dumps(mapping(clipped_geometry))),
+            })
+
+    return {"type": "FeatureCollection", "features": clipped_features}
 
 
 @st.cache_data
@@ -154,11 +178,15 @@ def _point_in_geometry(x: float, y: float, geometry: dict) -> bool:
 
 
 @st.cache_data
-def build_temporal_map_assets():
-    """Tạo GeoJSON gắn pid (0..12) và lưới điểm đều 0.07° cho heatmap WebGL."""
+def build_temporal_map_assets(region: str):
+    """Build province GeoJSON and a 0.07-degree heat grid for the selected region."""
+    region_features = [
+        feature for feature in GEO["features"]
+        if feature["properties"]["region"] == region
+    ]
     prov_features = []
     prov_meta = []
-    for pid, feat in enumerate(GEO["features"]):
+    for pid, feat in enumerate(region_features):
         name = feat["properties"]["Name"]
         v = view[name]
         prov_features.append({
@@ -174,13 +202,15 @@ def build_temporal_map_assets():
             "lat": round(v["lat"], 5),
         })
 
+    bounds = unary_union([shape(feature["geometry"]) for feature in region_features]).bounds
+    min_lon, min_lat, max_lon, max_lat = bounds
     step = 0.07
     grid_features = []
-    lon = 104.3
-    while lon <= 106.9:
-        lat = 8.5
-        while lat <= 11.1:
-            for pid, feat in enumerate(GEO["features"]):
+    lon = min_lon
+    while lon <= max_lon:
+        lat = min_lat
+        while lat <= max_lat:
+            for pid, feat in enumerate(region_features):
                 if _point_in_geometry(lon, lat, feat["geometry"]):
                     grid_features.append({
                         "type": "Feature",
@@ -220,7 +250,11 @@ def _normalize_gold_rows(selected: pd.DataFrame) -> pd.DataFrame:
         rows.append({
             "Name": geo_names[province_key],
             "tinh": province,
-            "vung": "Đồng bằng sông Cửu Long",
+            "vung": (
+                "Đồng bằng sông Cửu Long"
+                if record["region"] == "Mekong"
+                else "Đồng bằng sông Hồng"
+            ),
             "nam": int(record["year"]),
             "dien_tich": area,
             "san_luong": prod,
@@ -235,8 +269,7 @@ def _normalize_gold_rows(selected: pd.DataFrame) -> pd.DataFrame:
 
 
 @st.cache_data
-def load_rice_data(year: int, season: str) -> pd.DataFrame:
-    season_id = "s1" if season == "dong_xuan" else "s2"
+def load_rice_data(year: int, season_id: str, region: str) -> pd.DataFrame:
     rice = pd.read_csv(GOLD_RICE_PATH)
     climate = pd.read_csv(GOLD_AGROCLIMATE_PATH)
     coordinates = pd.read_csv(GOLD_COORDINATES_PATH)
@@ -244,7 +277,7 @@ def load_rice_data(year: int, season: str) -> pd.DataFrame:
     selected = rice[
         (rice["year"] == year)
         & (rice["season_id"] == season_id)
-        & (rice["region"] == "Mekong")
+        & (rice["region"] == region)
     ].copy()
     climate = climate[
         (climate["province_id"].isin(selected["province_id"]))
@@ -265,15 +298,14 @@ def load_rice_data(year: int, season: str) -> pd.DataFrame:
 
 
 @st.cache_data
-def load_all_rice_data(season: str) -> pd.DataFrame:
-    season_id = "s1" if season == "dong_xuan" else "s2"
+def load_all_rice_data(season_id: str, region: str) -> pd.DataFrame:
     rice = pd.read_csv(GOLD_RICE_PATH)
     climate = pd.read_csv(GOLD_AGROCLIMATE_PATH)
     coordinates = pd.read_csv(GOLD_COORDINATES_PATH)
 
     selected = rice[
         (rice["season_id"] == season_id)
-        & (rice["region"] == "Mekong")
+        & (rice["region"] == region)
     ].copy()
     joined = selected.merge(
         climate[
@@ -290,11 +322,149 @@ def load_all_rice_data(season: str) -> pd.DataFrame:
     return _normalize_gold_rows(joined)
 
 
+EVENT_METRIC_RULES = {
+    "dien_tich": {
+        "impact_field": "impact_rice_prod",
+        "domain_scores": {"Admin": 4, "Crop": 4, "Hazards": 3, "Policy": 2},
+        "keywords": (
+            "area", "acreage", "paddy", "land", "crop", "province",
+            "administrative", "conversion", "shift", "dike", "flood",
+            "storm", "drought", "salinity",
+        ),
+    },
+    "san_luong": {
+        "impact_field": "impact_rice_prod",
+        "domain_scores": {
+            "Hazards": 4, "Epidemics": 4, "Crop": 3,
+            "Trade": 2, "Policy": 2,
+        },
+        "keywords": (
+            "production", "yield", "rice", "paddy", "harvest", "crop",
+            "export", "food", "supply", "flood", "storm", "drought",
+            "salinity", "pest", "virus",
+        ),
+    },
+    "nang_suat": {
+        "impact_field": "impact_rice_prod",
+        "domain_scores": {
+            "Hazards": 4, "Epidemics": 4, "Crop": 3, "Policy": 2,
+        },
+        "keywords": (
+            "yield", "rice", "paddy", "harvest", "crop", "drought",
+            "salinity", "pest", "virus", "storm", "flood", "sowing",
+        ),
+    },
+    "climate": {
+        "impact_field": "impact_environment",
+        "domain_scores": {"Hazards": 5, "Policy": 3, "Crop": 2},
+        "keywords": (
+            "drought", "salinity", "flood", "storm", "rain", "water",
+            "climate", "soil", "environment", "irrigation", "chemical",
+            "canal", "dyke",
+        ),
+    },
+}
+
+
+@st.cache_data
+def build_temporal_event_checkpoints(
+    metric: str,
+    timeline_years: tuple,
+    region: str,
+) -> list:
+    """Chọn checkpoint sự kiện phù hợp với chỉ tiêu và vùng đang xem."""
+    metric_rule_key = "climate" if metric in {
+        "gio_nang", "luong_mua", "do_am", "nhiet_do"
+    } else metric
+    rule = EVENT_METRIC_RULES[metric_rule_key]
+
+    fact_events = pd.read_csv(GOLD_FACT_EVENTS_PATH)
+    dim_events = pd.read_csv(GOLD_DIM_EVENTS_PATH)
+    provinces = pd.read_csv(GOLD_COORDINATES_PATH)
+    region_province_ids = set(
+        provinces.loc[provinces["region"] == region, "province_id"]
+    )
+
+    facts = fact_events[fact_events["affected_id"].isin(region_province_ids)]
+    joined = facts.merge(dim_events, on="event_id", how="inner")
+    min_year, max_year = timeline_years[0], timeline_years[-1]
+    joined = joined[
+        (joined["issue_year"] >= min_year)
+        & (joined["issue_year"] <= max_year)
+        & (joined["end_year"] >= min_year)
+    ]
+
+    event_rows = []
+    for event_id, event_group in joined.groupby("event_id", sort=False):
+        event = event_group.iloc[0]
+        domain = str(event["domain"])
+        domain_group = next(
+            (
+                prefix
+                for prefix in rule["domain_scores"]
+                if domain.startswith(prefix)
+            ),
+            None,
+        )
+        if domain_group is None:
+            continue
+
+        impact_text = event[rule["impact_field"]]
+        if pd.isna(impact_text) or not str(impact_text).strip():
+            continue
+
+        searchable = " ".join([
+            str(event["event_name"]),
+            str(event["domain"]),
+            str(impact_text),
+        ]).lower()
+        score = rule["domain_scores"][domain_group]
+        score += sum(keyword in searchable for keyword in rule["keywords"])
+        event_rows.append({
+            "event_id": event_id,
+            "issue_year": int(event_group["issue_year"].min()),
+            "end_year": int(event_group["end_year"].max()),
+            "name": str(event["event_name"]),
+            "domain": str(event["domain"]),
+            "impact": str(impact_text),
+            "score": score,
+        })
+
+    event_rows.sort(key=lambda row: (-row["score"], row["issue_year"], row["event_id"]))
+    selected = event_rows[:8]
+    selected.sort(key=lambda row: (row["issue_year"], row["event_id"]))
+
+    for event in selected:
+        event.pop("score")
+        event["impact"] = event["impact"][:240] + (
+            "…" if len(event["impact"]) > 240 else ""
+        )
+    return selected
+
+
 geo, view = load_geo()
 GEO = geo
 
 # ---------------------------- SIDEBAR ----------------------------
 st.sidebar.header("Bộ lọc")
+region_labels = {
+    "Đồng bằng sông Cửu Long": "Mekong",
+    "Đồng bằng sông Hồng": "Red river",
+}
+region_geo_names = {
+    "Mekong": "Mekong Delta",
+    "Red river": "Red River Delta",
+}
+region_map_views = {
+    "Mekong": {"center": {"lat": 10.1, "lon": 105.5}, "zoom": 6.2},
+    "Red river": {"center": {"lat": 20.85, "lon": 106.1}, "zoom": 6.4},
+}
+region_label = st.sidebar.selectbox(
+    "Vùng dữ liệu",
+    list(region_labels),
+)
+region = region_labels[region_label]
+
 view_mode = st.sidebar.radio(
     "Chế độ bản đồ",
     ["Dịch chuyển theo thời gian (60fps)", "Phân tích tĩnh theo năm"],
@@ -312,12 +482,19 @@ year = st.sidebar.selectbox(
     help="Ở chế độ dịch chuyển theo thời gian, thanh phát chạy liên tục từ 1995 đến 2024.",
 )
 
-seasons = {
-    "Đồng xuân": "dong_xuan",
-    "Hè thu - Thu đông": "he_thu-thu_dong",
+seasons_by_region = {
+    "Mekong": {
+        "Đông Xuân": "s1",
+        "Hè Thu - Thu Đông": "s2",
+    },
+    "Red river": {
+        "Vụ Xuân": "s3",
+        "Vụ Mùa": "s4",
+    },
 }
+seasons = seasons_by_region[region]
 season_label = st.sidebar.selectbox("Mùa vụ", list(seasons))
-season = seasons[season_label]
+season_id = seasons[season_label]
 
 METRICS = {
     "Diện tích lúa (nghìn ha)": "dien_tich",
@@ -342,8 +519,8 @@ METRIC_META = {
 metric_label = st.sidebar.selectbox("Chỉ tiêu hiển thị", list(METRICS))
 metric = METRICS[metric_label]
 
-df = load_rice_data(year, season)
-all_df = load_all_rice_data(season)
+df = load_rice_data(year, season_id, region)
+all_df = load_all_rice_data(season_id, region)
 range_source = all_df if is_temporal else df
 valid_series = range_source[metric].dropna()
 lo = float(valid_series.min()) if not valid_series.empty else 0.0
@@ -360,18 +537,206 @@ fdf = df[df[metric].between(*value_range)].reset_index(drop=True)
 others = df[~df["Name"].isin(fdf["Name"])]
 
 # ----------------------------- MAIN -----------------------------
-tab_map, tab_regions, tab_powerbi = st.tabs(["Bản đồ", "Hai vùng", "Dashboard"])
+tab_map, tab_regions, tab_dashboard = st.tabs(["Bản đồ", "Hai vùng", "Dashboard"])
+
+
+@st.cache_data(show_spinner=False)
+def get_story_data():
+    return load_story_data()
+
+
+@st.cache_data(show_spinner=False)
+def get_story_catalog(
+    selected_regions: tuple[str, ...],
+    year_range: tuple[int, int],
+    env_heatmap_metric: str,
+    env_heatmap_season: str,
+):
+    return build_story_dashboard_catalog(
+        get_story_data(),
+        selected_regions=list(selected_regions),
+        year_range=year_range,
+        env_heatmap_metric=env_heatmap_metric,
+        env_heatmap_season=env_heatmap_season,
+    )
+
+
+def render_dashboard():
+    st.title("Câu chuyện môi trường & kinh tế lúa gạo (ĐBSCL vs ĐBSH)")
+    st.caption(
+        "Phân tích tích hợp 5 tầng dữ liệu: **Sản xuất** · **Khí hậu & môi trường** · "
+        "**Sự kiện & thiên tai** · **Đất đai, thuốc BVTV, phân bón & nước** · **Kinh tế**. "
+        "Gồm **15 biểu đồ** phục vụ giải thích và hỗ trợ ra quyết định — có thể lọc trực tiếp bên dưới."
+    )
+
+    data = get_story_data()
+    re_df = data["rice_environment"]
+
+    # Executive KPI summary (computed from actual data)
+    mk_s1 = re_df[re_df["region"].eq("Mekong") & re_df["season_id"].eq("s1")].groupby("year")["yield_qt_ha"].mean()
+    rr_s4 = re_df[re_df["region"].eq("Red river") & re_df["season_id"].eq("s4")].groupby("year")["yield_qt_ha"].mean()
+    mk_drop_16 = ((mk_s1.loc[2016] / mk_s1.loc[2015]) - 1) * 100
+    rr_drop_24 = ((rr_s4.loc[2024] / rr_s4.loc[2023]) - 1) * 100
+    env_nat = data["env_national"]
+    pest_ann = env_nat[env_nat["period"].eq("annual") & env_nat["pesticide_usage"].notna()].sort_values("year")
+    pest_ratio = pest_ann.iloc[-1]["pesticide_usage"] / pest_ann.iloc[0]["pesticide_usage"]
+    ey = data["econ_year"].dropna(subset=["urea_paddy_ratio"])
+    urea_peak = ey.loc[ey["urea_paddy_ratio"].idxmax()]
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Sốc hạn mặn ĐBSCL s1 (2016)", f"{mk_s1.loc[2016]:.1f} tạ/ha", f"{mk_drop_16:.1f}% vs 2015")
+    k2.metric("Sốc bão Yagi ĐBSH s4 (2024)", f"{rr_s4.loc[2024]:.1f} tạ/ha", f"{rr_drop_24:.1f}% vs 2023")
+    k3.metric("Thuốc BVTV quốc gia (2024)", f"{pest_ann.iloc[-1]['pesticide_usage']:.2f} kg/ha", f"×{pest_ratio:.1f} so với 1995", delta_color="inverse")
+    k4.metric(f"Đỉnh áp lực Urê/Lúa ({int(urea_peak['year'])})", f"{urea_peak['urea_paddy_ratio']:.2f}×", "chi phí phân đạm tăng vọt", delta_color="inverse")
+
+    st.divider()
+
+    # Interactive Story View & Filter Controls
+    view_tab = st.radio(
+        "Chế độ xem",
+        ["Toàn bộ câu chuyện (15 biểu đồ)", "Environmental", "Event", "Economic"],
+        horizontal=True,
+        label_visibility="collapsed",
+    )
+
+    with st.expander("Bộ lọc câu chuyện & chọn biểu đồ (để rà soát / lọc lại)", expanded=True):
+        f1, f2, f3 = st.columns([1.1, 1.3, 1.2])
+        with f1:
+            selected_region_labels = st.multiselect(
+                "Vùng phân tích",
+                options=list(REGION_NAMES.values()),
+                default=list(REGION_NAMES.values()),
+                key="dash_regions",
+            )
+            region_keys = [
+                k for k, v in REGION_NAMES.items() if v in selected_region_labels
+            ] or ["Mekong", "Red river"]
+        with f2:
+            dash_year_range = st.slider(
+                "Khoảng năm hiển thị",
+                min_value=1995,
+                max_value=2024,
+                value=(1995, 2024),
+                key="dash_years",
+            )
+        with f3:
+            act_options = [
+                "Tất cả các hồi",
+                "Hồi 1 · Bức tranh nền",
+                "Hồi 2 · Áp lực khí hậu",
+                "Hồi 3 · Cú sốc & Sự kiện",
+                "Hồi 4 · Đất, Hóa chất & Nước",
+                "Hồi 5 · Kinh tế & Ra quyết định",
+            ]
+            selected_act = st.selectbox("Lọc theo Hồi", act_options, key="dash_act")
+
+        h1, h2, h3 = st.columns([1.3, 1.1, 1.2])
+        with h1:
+            hm_metric = st.selectbox(
+                "Chỉ số cho Biểu đồ 4 (Heatmap điểm nóng)",
+                options=list(ENV_HEATMAP_OPTIONS.keys()),
+                key="dash_hm_metric",
+            )
+        with h2:
+            season_opts = {"Tất cả": "Tất cả", **{f"{v} ({k})": k for k, v in SEASON_NAMES.items()}}
+            hm_season_label = st.selectbox(
+                "Mùa vụ cho Biểu đồ 4",
+                options=list(season_opts.keys()),
+                key="dash_hm_season",
+            )
+            hm_season = season_opts[hm_season_label]
+        with h3:
+            st.write("")
+            st.download_button(
+                "Tải báo cáo HTML (15 biểu đồ)",
+                data=build_report(data).encode("utf-8"),
+                file_name="environmental_stories.html",
+                mime="text/html",
+                width="stretch",
+            )
+
+    catalog = get_story_catalog(
+        tuple(region_keys),
+        dash_year_range,
+        hm_metric,
+        hm_season,
+    )
+
+    if view_tab == "Environmental":
+        catalog = [
+            item for item in catalog
+            if item["category"] in {"Môi trường & Khí hậu", "Đất đai & Tài nguyên", "Sản xuất & Đất lúa"}
+        ]
+    elif view_tab == "Event":
+        catalog = [item for item in catalog if item["category"] == "Sự kiện & Thiên tai"]
+    elif view_tab == "Economic":
+        catalog = [item for item in catalog if item["category"] == "Kinh tế & Chính sách"]
+
+    if selected_act != "Tất cả các hồi":
+        catalog = [item for item in catalog if item["act"] == selected_act]
+
+    chart_titles = [item["title"] for item in catalog]
+    chosen_titles = st.multiselect(
+        f"Đang hiển thị {len(catalog)} biểu đồ — bỏ chọn để lọc nhanh:",
+        options=chart_titles,
+        default=chart_titles,
+        key=f"dash_keep_{view_tab}_{selected_act}",
+    )
+    visible_items = [item for item in catalog if item["title"] in set(chosen_titles)]
+
+    if not visible_items:
+        st.warning("Chưa có biểu đồ nào khớp bộ lọc hiện tại. Hãy nới rộng bộ lọc hoặc chọn lại biểu đồ.")
+        return
+
+    current_act = None
+    for item in visible_items:
+        if item["act"] != current_act:
+            current_act = item["act"]
+            st.markdown(f"### {current_act}")
+
+        with st.container(border=True):
+            st.markdown(f"**{item['title']}**  \n*Nhóm: {item['category']}*")
+            st.markdown(f"🔎 **Câu hỏi:** {item['question']}")
+            st.plotly_chart(
+                item["figure"],
+                width="stretch",
+                key=f"story_chart_{item['id']}_{hm_metric}_{hm_season}",
+            )
+            c_ins, c_dec = st.columns(2)
+            with c_ins:
+                st.info(f"**Phát hiện chính:** {item['insight']}")
+            with c_dec:
+                st.success(f"**Gợi ý ra quyết định:** {item['decision']}")
+            st.caption(f"⚠️ *Giới hạn dữ liệu:* {item['caveat']}")
+
+    st.divider()
+    with st.expander("Tóm tắt khung ra quyết định cho 2 vùng đồng bằng", expanded=False):
+        st.markdown(
+            """
+| Khía cạnh | Đồng bằng sông Cửu Long (ĐBSCL) | Đồng bằng sông Hồng (ĐBSH) |
+|---|---|---|
+| **Rủi ro cực đoan nổi bật** | Hạn hán & xâm nhập mặn kéo dài (`HAZ-2015-01`: −16,1% s1; `HAZ-2019-01`), độ mặn trạm vượt 14–16 g/l | Siêu bão & ngập úng cấp tính (`HAZ-2024-01` Yagi: −17,3% Vụ Mùa s4) + stress nhiệt tăng nhanh ×2,7–3,2 |
+| **Đặc điểm nền đất** | **~35,9% đất phèn (`Jt`)**, giàu SOC & CEC nhưng pH hơi chua → rủi ro xì phèn khi khô hạn | Chỉ ~2,0% `Jt`; đất phù sa/gley (`Ge`, `Je`) & đất đồi rìa (`Ao`); SOC giảm sâu ở tầng 15–30 cm |
+| **Xu hướng quỹ đất lúa** | Phân hóa mạnh: nội địa mở rộng (An Giang, Kiên Giang, Đồng Tháp), ven biển giảm (Bến Tre −41,9%) | Toàn bộ 11/11 tỉnh thu hẹp diện tích do đô thị hóa, giữ sản lượng nhờ thâm canh |
+| **Áp lực đầu vào & kinh tế** | Phụ thuộc thu nhập NN cao (~20,9% năm 2024); biên lợi nhuận nhạy cảm với cú sốc giá Urê (2,25× năm 2022) | Phụ thuộc thu nhập NN thấp (~6,5%); chi phí cơ hội đất lúa cao trước công nghiệp hóa |
+| **Ưu tiên hành động** | Thủy lợi tích trữ nước ngọt, cảnh báo mặn sớm, AWD, luân canh lúa–tôm & Đề án 1 triệu ha (`CROP-2023-01`) | Giống chịu nhiệt/cứng cây, tiêu úng nhanh, trả rơm rạ bổ sung SOC & khóa chặt đất lúa lõi (`POL-2024-01`) |
+            """
+        )
+        st.caption(
+            "Lưu ý: Bảng dữ liệu `fact_economic_province_year.csv` có bản ghi trùng theo `(province_id, year)` "
+            "nên đã được khử trùng trước khi tính toán; cột `rice_revenue_total_bn_vnd` thực tế tính theo đơn vị nghìn tỷ đồng. "
+            "Số liệu thuốc BVTV, phân bón và nước nông nghiệp là chuỗi cấp quốc gia."
+        )
 
 
 def render_temporal_map():
-    st.title("🇻🇳 Dịch chuyển Heatmap Đồng bằng sông Cửu Long (1995–2024)")
+    st.title(f"Dịch chuyển {region_label} (1995–2024)")
     st.caption(
-        f"Mùa vụ: **{season_label}** · Chỉ tiêu: **{metric_label}**. "
-        "Dữ liệu Gold được nối với tọa độ tỉnh qua province_id; "
-        "nội suy mượt bậc 3 (60fps) trên nền WebGL MapLibre."
+        f"Vùng: **{region_label}** · Mùa vụ: **{season_label}** · "
+        f"Chỉ tiêu: **{metric_label}**."
     )
 
-    provinces_geo, heat_grid_geo, prov_meta = build_temporal_map_assets()
+    provinces_geo, heat_grid_geo, prov_meta = build_temporal_map_assets(region)
     timeline_years = sorted(all_df["nam"].unique().tolist())
 
     pivoted = all_df.pivot_table(index="Name", columns="nam", values=metric, aggfunc="first")
@@ -388,6 +753,12 @@ def render_temporal_map():
         })
 
     meta_info = METRIC_META[metric]
+    event_checkpoints = build_temporal_event_checkpoints(
+        metric,
+        tuple(timeline_years),
+        region,
+    )
+    map_view = region_map_views[region]
     payload = {
         "years": timeline_years,
         "metric_label": metric_label,
@@ -404,6 +775,9 @@ def render_temporal_map():
         "provinces": provinces_payload,
         "provinces_geo": provinces_geo,
         "heat_grid_geo": heat_grid_geo,
+        "events": event_checkpoints,
+        "map_center": [map_view["center"]["lon"], map_view["center"]["lat"]],
+        "map_zoom": map_view["zoom"],
     }
 
     html_str = build_temporal_heatmap_html(payload)
@@ -415,9 +789,9 @@ def render_temporal_map():
         st.dataframe(display_pivot, use_container_width=True)
 
 def render_map():
-    st.title("🇻🇳 Bản đồ lúa Đồng bằng sông Cửu Long")
+    st.title(f"🇻🇳 Bản đồ lúa {region_label}")
     st.caption(
-        f"Dữ liệu Gold Mekong Rice: năm {year}, {season_label}. "
+        f"Dữ liệu Gold: năm {year}, {season_label}. "
         "Năng suất và khí hậu được nối theo province_id, năm và mùa vụ."
     )
 
@@ -442,7 +816,7 @@ def render_map():
         map_key = f"map_{st.session_state.map_key}"
         state = st.session_state.get(map_key)
         prev = state["selection"]["points"] if state and state.get("selection") else []
-        prev = [p for p in prev if p.get("curve_number") == 1]
+        prev = [p for p in prev if p.get("curve_number") == 2]
         if prev:
             st.session_state.selected = prev[0].get("location") or fdf.iloc[prev[0]["point_index"]]["Name"]
 
@@ -454,19 +828,20 @@ def render_map():
             v = view[sel]
             center, zoom = {"lat": v["lat"], "lon": v["lon"]}, v["zoom"]
         else:
-            center, zoom = {"lat": 10.1, "lon": 105.8}, 6.3
+            center = region_map_views[region]["center"]
+            zoom = region_map_views[region]["zoom"]
 
         fig = go.Figure()
 
-        # Lớp nền: phủ kín vùng Đồng bằng sông Cửu Long để không để lộ khoảng trắng
-        mekong_feature = next(
+        # Lớp nền phủ kín vùng đang xem để không để lộ khoảng trắng.
+        region_feature = next(
             feature for feature in load_two_regions()["features"]
-            if feature["properties"]["Name"] == "Mekong Delta"
+            if feature["properties"]["Name"] == region_geo_names[region]
         )
         fig.add_trace(go.Choroplethmap(
-            geojson={"type": "FeatureCollection", "features": [mekong_feature]},
+            geojson={"type": "FeatureCollection", "features": [region_feature]},
             featureidkey="properties.Name",
-            locations=["Mekong Delta"],
+            locations=[region_geo_names[region]],
             z=[1],
             colorscale=[[0, "#dbeafe"], [1, "#dbeafe"]],
             marker=dict(line=dict(width=0.5, color="white")),
@@ -536,7 +911,7 @@ def render_map():
                 f"sản lượng {info['san_luong']:,.1f} nghìn tấn · "
                 f"năng suất {info['nang_suat']:,.2f} tấn/ha"
             )
-            if st.button("↩ Thu nhỏ về toàn quốc"):
+            if st.button("↩ Thu nhỏ về vùng"):
                 st.session_state.selected = None
                 st.session_state.map_key += 1  # tạo biểu đồ mới để xóa vùng chọn cũ
                 st.rerun()
@@ -585,6 +960,11 @@ def render_two_regions():
         options=["Tất cả"] + region_names,
         horizontal=True,
     )
+    map_layer = st.radio(
+        "Lớp bản đồ",
+        options=["Loại đất", "Phân vùng"],
+        horizontal=True,
+    )
 
     visible_features = region_features
     if selected_region != "Tất cả":
@@ -598,6 +978,17 @@ def render_two_regions():
         "Red River Delta": "#2563eb",
     }
 
+    all_soil_features = []
+    soil_features = []
+    if map_layer == "Loại đất":
+        all_soil_features = load_clipped_soil_map()["features"]
+        soil_features = [
+            feature
+            for feature in all_soil_features
+            if selected_region == "Tất cả"
+            or feature["properties"]["region_name"] == selected_region
+        ]
+
     fig = go.Figure()
     for feature in visible_features:
         region_name = feature["properties"]["Name"]
@@ -609,7 +1000,7 @@ def render_two_regions():
             colorscale=[[0, colors[region_name]], [1, colors[region_name]]],
             zmin=0,
             zmax=1,
-            marker_opacity=0.72,
+            marker_opacity=0.14 if map_layer == "Loại đất" else 0.72,
             marker=dict(line=dict(width=2, color="#ffffff")),
             showscale=False,
             hovertext=[
@@ -617,6 +1008,61 @@ def render_two_regions():
                 f"{feature['properties']['province_count']} tỉnh/thành"
             ],
             hoverinfo="text",
+        ))
+
+    soil_codes = sorted({
+        feature["properties"]["domsoil"] for feature in all_soil_features
+    })
+    visible_soil_codes = sorted({
+        feature["properties"]["domsoil"] for feature in soil_features
+    })
+    if soil_features:
+        soil_colors = px.colors.qualitative.Dark24
+        soil_color_by_code = {
+            code: soil_colors[index % len(soil_colors)]
+            for index, code in enumerate(soil_codes)
+        }
+        soil_code_index = {code: index for index, code in enumerate(soil_codes)}
+        soil_color_scale = []
+        for index, code in enumerate(soil_codes):
+            soil_color_scale.extend([
+                [index / len(soil_codes), soil_color_by_code[code]],
+                [(index + 1) / len(soil_codes), soil_color_by_code[code]],
+            ])
+
+        soil_geojson = {
+            "type": "FeatureCollection",
+            "features": soil_features,
+        }
+        fig.add_trace(go.Choroplethmap(
+            geojson=soil_geojson,
+            featureidkey="properties.gid",
+            locations=[feature["properties"]["gid"] for feature in soil_features],
+            z=[
+                soil_code_index[feature["properties"]["domsoil"]] + 0.5
+                for feature in soil_features
+            ],
+            zmin=0,
+            zmax=len(soil_codes),
+            colorscale=soil_color_scale,
+            colorbar=dict(
+                title="Mã đất",
+                tickmode="array",
+                tickvals=[soil_code_index[code] + 0.5 for code in visible_soil_codes],
+                ticktext=visible_soil_codes,
+                len=0.82,
+            ),
+            marker_opacity=0.88,
+            marker=dict(line=dict(width=0.45, color="#ffffff")),
+            hovertext=[
+                f"<b>{feature['properties']['Type']}</b><br>"
+                f"Mã đất: {feature['properties']['domsoil']}<br>"
+                f"Mã FAO: {feature['properties']['faosoil']}<br>"
+                f"Vùng: {feature['properties']['region_name']}"
+                for feature in soil_features
+            ],
+            hoverinfo="text",
+            showscale=True,
         ))
 
     labels = [
@@ -647,15 +1093,47 @@ def render_two_regions():
 
     fig.update_layout(
         map=dict(style="carto-positron", center=center, zoom=zoom),
-        margin=dict(l=0, r=0, t=0, b=0),
+        margin=dict(l=0, r=70 if soil_features else 0, t=0, b=0),
         height=650,
     )
 
     left, right = st.columns([3, 2])
     with left:
+        if map_layer == "Loại đất":
+            st.caption(
+                "Các polygon loại đất được cắt theo ranh giới GeoJSON của hai vùng; "
+                "di chuột lên bản đồ để xem tên và mã đất."
+            )
+            if not soil_features:
+                st.warning("Không có polygon loại đất giao với vùng đang chọn.")
         st.plotly_chart(fig, use_container_width=True)
 
     with right:
+        if map_layer == "Loại đất":
+            st.subheader("Loại đất hiển thị")
+            soil_summary = []
+            for code in visible_soil_codes:
+                code_features = [
+                    feature for feature in soil_features
+                    if feature["properties"]["domsoil"] == code
+                ]
+                soil_summary.append({
+                    "Mã đất": code,
+                    "Số polygon": len(code_features),
+                    "Tên loại đất": "; ".join(sorted({
+                        feature["properties"]["Type"] for feature in code_features
+                    })),
+                })
+            st.dataframe(
+                soil_summary,
+                use_container_width=True,
+                hide_index=True,
+            )
+            st.caption(
+                "Lớp đất là dữ liệu phân loại tĩnh; ranh giới polygon được giới hạn "
+                "theo GeoJSON vùng, không biểu diễn biến động theo năm."
+            )
+
         st.subheader("Thông tin vùng")
         for feature in visible_features:
             props = feature["properties"]
@@ -693,21 +1171,5 @@ with tab_map:
 with tab_regions:
     render_two_regions()
 
-# with tab_powerbi:
-#     st.subheader("Báo cáo")
-#     st.caption("Tab tạm thời để nhúng báo cáo Power BI. Dán URL nhúng (embed URL) của báo cáo bên dưới.")
-#     powerbi_url = st.text_input(
-#         "URL báo cáo Power BI",
-#         placeholder="https://app.powerbi.com/reportEmbed?...",
-#         help="Dùng URL nhúng từ Power BI. Báo cáo phải được chia sẻ phù hợp để người xem có quyền truy cập.",
-#     ).strip()
-
-#     if powerbi_url:
-#         parsed_url = urlparse(powerbi_url)
-#         if parsed_url.scheme != "https" or parsed_url.hostname != "app.powerbi.com":
-#             st.error("URL không hợp lệ. Vui lòng nhập URL HTTPS từ app.powerbi.com.")
-#         else:
-#             st.info("Lưu ý: nếu dùng liên kết Publish to web, bất kỳ ai có liên kết đều có thể xem báo cáo.")
-#             components.iframe(powerbi_url, height=800, scrolling=True)
-#     else:
-#         st.info("Nhập URL nhúng Power BI để hiển thị báo cáo tại đây.")
+with tab_dashboard:
+    render_dashboard()

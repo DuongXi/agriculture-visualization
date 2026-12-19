@@ -117,6 +117,88 @@
     min-width: 200px;
   }
 
+  .event-markers {
+    position: relative;
+    height: 15px;
+    margin: -3px 7px 0;
+  }
+
+  .event-marker {
+    position: absolute;
+    top: 3px;
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    background: #d97706;
+    box-shadow: 0 0 0 1px #d97706;
+    transform: translateX(-50%);
+    cursor: pointer;
+  }
+
+  .event-marker:hover,
+  .event-marker.active {
+    width: 13px;
+    height: 13px;
+    top: 1px;
+    background: #b45309;
+    box-shadow: 0 0 0 2px #fed7aa;
+  }
+
+  .event-checkpoint {
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 10px;
+    align-items: start;
+    padding: 7px 10px;
+    border: 1px solid #fed7aa;
+    border-radius: 9px;
+    background: #fff7ed;
+  }
+
+  .event-checkpoint.empty {
+    border-color: var(--border);
+    background: #f8fafc;
+    color: var(--muted);
+  }
+
+  .event-year {
+    min-width: 78px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: #d97706;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .event-name {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .event-domain {
+    display: block;
+    margin-top: 2px;
+    color: #92400e;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .event-impact {
+    display: block;
+    margin-top: 3px;
+    color: #475569;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
   /* Native range slider styling (Modern Web Guidance) */
   input[type="range"].timeline-slider {
     --slider-track-size: 0.45rem;
@@ -615,6 +697,7 @@
         step="0.02"
         value="1995"
       />
+      <div id="event-markers" class="event-markers" aria-label="Checkpoint sự kiện"></div>
       <div id="ticks" class="ticks"></div>
     </div>
 
@@ -625,15 +708,18 @@
       <button type="button" class="seg-btn speed-btn" data-speed="5.2">4x</button>
     </div>
 
-    <div class="segmented" role="group" aria-label="Kiểu hiển thị bản đồ">
-      <button type="button" class="seg-btn mode-btn active" data-mode="hybrid">Kết hợp</button>
-      <button type="button" class="seg-btn mode-btn" data-mode="heatmap">Heatmap</button>
-      <button type="button" class="seg-btn mode-btn" data-mode="choropleth">Tô màu tỉnh</button>
-    </div>
-
     <button type="button" id="loop-btn" class="toggle-pill active" title="Tự động lặp lại">
       🔁 Lặp
     </button>
+
+    <div id="event-checkpoint" class="event-checkpoint empty">
+      <span id="event-year" class="event-year">—</span>
+      <span>
+        <span id="event-name" class="event-name">Không có checkpoint sự kiện trong năm này</span>
+        <span id="event-domain" class="event-domain"></span>
+        <span id="event-impact" class="event-impact"></span>
+      </span>
+    </div>
   </div>
 
   <div class="main-grid">
@@ -719,6 +805,7 @@
   const globalMin = DATA.global_min;
   const globalMax = DATA.global_max;
   const isSumAgg = DATA.agg_mode === "sum";
+  const eventCheckpoints = DATA.events || [];
 
   // Precompute hex -> rgb for fast 60fps interpolation
   const rgbStops = colors.map(hex => {
@@ -930,6 +1017,26 @@
     }
   }
 
+  // Build metric-specific event checkpoints on the timeline
+  const eventMarkersEl = document.getElementById("event-markers");
+  const eventMarkerButtons = [];
+  eventCheckpoints.forEach(event => {
+    const marker = document.createElement("button");
+    marker.type = "button";
+    marker.className = "event-marker";
+    const markerYear = Math.max(minYear, Math.min(maxYear, event.issue_year));
+    marker.style.left = `${((markerYear - minYear) / (maxYear - minYear)) * 100}%`;
+    marker.title = `${event.issue_year}: ${event.name}`;
+    marker.setAttribute("aria-label", `Checkpoint ${event.issue_year}: ${event.name}`);
+    marker.dataset.eventId = event.event_id;
+    marker.addEventListener("click", () => {
+      pause();
+      setTime(event.issue_year);
+    });
+    eventMarkersEl.appendChild(marker);
+    eventMarkerButtons.push({ event, marker });
+  });
+
   // Build Ranking DOM rows once (FLIP/transform reordered)
   const rankingContainer = document.getElementById("ranking-container");
   const rankRows = provinces.map((p, idx) => {
@@ -1012,7 +1119,7 @@
   let isPlaying = !prefersReducedMotion;
   let speed = 1.3; // years per second
   let loopEnabled = true;
-  let displayMode = "hybrid"; // "hybrid" | "heatmap" | "choropleth"
+  let displayMode = "choropleth";
   let showTrail = false;
   let selectedPid = null;
   let hoveredPid = null;
@@ -1024,6 +1131,11 @@
   const yearDisplay = document.getElementById("year-display");
   const yearSub = document.getElementById("year-sub");
   const loopBtn = document.getElementById("loop-btn");
+  const eventCheckpoint = document.getElementById("event-checkpoint");
+  const eventYear = document.getElementById("event-year");
+  const eventName = document.getElementById("event-name");
+  const eventDomain = document.getElementById("event-domain");
+  const eventImpact = document.getElementById("event-impact");
   const mapResetCamBtn = document.getElementById("map-reset-cam");
   const centroidPill = document.getElementById("centroid-pill");
   const centroidText = document.getElementById("centroid-text");
@@ -1037,6 +1149,39 @@
 
   function syncPlayButton() {
     playBtn.textContent = isPlaying ? "⏸ Tạm dừng" : "▶ Phát";
+  }
+
+  function getActiveEvent(tYear) {
+    const year = Math.round(tYear);
+    const active = eventCheckpoints.filter(
+      event => year >= event.issue_year && year <= event.end_year
+    );
+    active.sort((a, b) => b.issue_year - a.issue_year);
+    return active[0] || null;
+  }
+
+  function updateEventCheckpoint(tYear) {
+    const active = getActiveEvent(tYear);
+    eventMarkerButtons.forEach(({ event, marker }) => {
+      marker.classList.toggle("active", active?.event_id === event.event_id);
+    });
+
+    if (!active) {
+      eventCheckpoint.classList.add("empty");
+      eventYear.textContent = "—";
+      eventName.textContent = "Không có checkpoint sự kiện trong năm này";
+      eventDomain.textContent = "";
+      eventImpact.textContent = "";
+      return;
+    }
+
+    eventCheckpoint.classList.remove("empty");
+    eventYear.textContent = active.issue_year === active.end_year
+      ? `${active.issue_year}`
+      : `${active.issue_year}–${active.end_year}`;
+    eventName.textContent = active.name;
+    eventDomain.textContent = active.domain;
+    eventImpact.textContent = active.impact;
   }
 
   function play() {
@@ -1081,16 +1226,6 @@
     });
   });
 
-  document.querySelectorAll(".mode-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      displayMode = btn.dataset.mode;
-      applyLayerVisibility();
-      updateFrame(currentTime);
-    });
-  });
-
   loopBtn.addEventListener("click", () => {
     loopEnabled = !loopEnabled;
     loopBtn.classList.toggle("active", loopEnabled);
@@ -1121,8 +1256,8 @@
 
   const map = new maplibregl.Map({
     container: "map",
-    center: [105.72, 9.95],
-    zoom: 7.05,
+    center: DATA.map_center,
+    zoom: DATA.map_zoom,
     minZoom: 5.5,
     maxZoom: 11,
     attributionControl: true,
@@ -1218,7 +1353,9 @@
         ? samplePalette(norm)
         : "#e2e8f0");
       item.path.setAttribute("fill-opacity", visible
-        ? Math.max(0.42, baseOpacity)
+        ? displayMode === "hybrid"
+          ? Math.max(0.22, baseOpacity * 0.42)
+          : baseOpacity
         : "0.55");
     });
   }
@@ -1241,6 +1378,10 @@
     if (!mapReady) return;
     const showChoro = displayMode === "hybrid" || displayMode === "choropleth";
     const showHeat = displayMode === "hybrid" || displayMode === "heatmap";
+
+    if (provinceSvgOverlay) {
+      provinceSvgOverlay.style.display = showChoro ? "block" : "none";
+    }
 
     map.setPaintProperty(
       "provinces-fill",
@@ -1290,7 +1431,12 @@
     selectedPid = null;
     mapResetCamBtn.classList.remove("visible");
     if (mapReady) {
-      map.flyTo({ center: [105.72, 9.95], zoom: 7.05, duration: 750, essential: true });
+      map.flyTo({
+        center: DATA.map_center,
+        zoom: DATA.map_zoom,
+        duration: 750,
+        essential: true,
+      });
       for (let i = 0; i < nProv; i++) {
         map.setFeatureState({ source: "provinces", id: i }, { selected: false });
       }
@@ -1461,13 +1607,14 @@
       layout: {
         "text-field": ["get", "name"],
         "text-font": ["Noto Sans Bold"],
-        "text-size": ["interpolate", ["linear"], ["zoom"], 6, 10.5, 8.5, 13.5],
-        "text-allow-overlap": false,
+        "text-size": ["interpolate", ["linear"], ["zoom"], 6, 12, 8.5, 16],
+        "text-allow-overlap": true,
+        "text-ignore-placement": true,
       },
       paint: {
         "text-color": "#0f172a",
-        "text-halo-color": "rgba(255,255,255,0.92)",
-        "text-halo-width": 1.8,
+        "text-halo-color": "rgba(255,255,255,0.96)",
+        "text-halo-width": 2.2,
       },
     });
 
@@ -1546,6 +1693,7 @@
     yearDisplay.textContent = displayYr;
     const monthApprox = Math.min(12, Math.max(1, Math.round((tYear - Math.floor(tYear)) * 12) + 1));
     yearSub.textContent = tYear < maxYear ? `T${monthApprox}/${Math.floor(tYear)}` : "Cuối kỳ";
+    updateEventCheckpoint(tYear);
 
     slider.value = tYear.toFixed(2);
     slider.setAttribute("aria-valuetext", `Năm ${displayYr}`);
