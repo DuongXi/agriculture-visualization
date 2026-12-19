@@ -1,0 +1,231 @@
+gid,province_id,Type,domsoil,faosoil,centroid_lat,centroid_lon,distance_km
+1,soc_trang,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,8.71068421,106.62178286,123.86
+2,ba_ria_vung_tau,"Eutric Fluvisols within 73 cm, fine textured, level to gently undulating",Je,Je73-3a,10.45197399,107.15399646,13.94
+3,ba_ria_vung_tau,"Eutric Fluvisols within 73 cm, fine textured, level to gently undulating",Je,Je73-3a,10.44455467,107.13300882,16.17
+4,ba_ria_vung_tau,"Eutric Fluvisols within 73 cm, fine textured, level to gently undulating",Je,Je73-3a,10.46425664,106.9721982,30.83
+5,ninh_thuan,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,11.78105344,109.2162817,40.28
+6,ninh_thuan,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,11.84276411,109.23636867,44.78
+7,khanh_hoa,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,12.17653517,109.24159602,22.47
+8,khanh_hoa,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,12.19281338,109.2230936,19.92
+9,khanh_hoa,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,12.21339142,109.28122821,25.35
+10,khanh_hoa,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,12.36133935,109.21293532,20.84
+11,khanh_hoa,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,12.39149968,109.2302569,24.31
+12,khanh_hoa,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,12.49317315,109.30131864,37.56
+13,khanh_hoa,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,12.65059952,109.39745185,57.47
+14,phu_yen,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,12.655617,109.4662601,62.86
+15,phu_yen,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,12.71921133,109.30132333,46.84
+16,phu_yen,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,12.83183509,109.39214029,43.18
+17,phu_yen,"Pellic Vertisols within 64 cm, fine textured, level to gently undulating",Vp,Vp64-3a,13.17800212,109.31041407,25.58
+18,phu_yen,"Pellic Vertisols within 64 cm, fine textured, level to gently undulating",Vp,Vp64-3a,13.28242201,109.33285901,33.78
+19,binh_dinh,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,13.68202588,109.25104634,11.73
+20,binh_dinh,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,13.68469289,109.23774562,11.1
+21,binh_dinh,"Dystric Gleysols within 29cm,fine textured, level to gently undulating",Gd,Gd29-3a,13.87032366,109.23441325,9.84
+22,binh_dinh,"Dystric Gleysols within 29cm,fine textured, level to gently undulating",Gd,Gd29-3a,14.23313247,109.19874422,50.1
+23,hai_phong,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.8234471,106.93881292,40.73
+24,hai_phong,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.82939918,106.93421989,40.44
+25,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.84078131,106.93384802,40.04
+26,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.86233646,106.95594419,40.65
+27,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.86606607,106.98295839,42.88
+28,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.86727803,106.99448337,43.87
+29,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.86978149,106.95706194,40.33
+30,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.87121693,106.94075275,38.79
+31,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.85864201,106.8886272,35.08
+32,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.87148646,106.94325633,39.0
+33,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.86940875,106.96457081,41.03
+34,hai_phong,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.80389252,107.01769298,48.29
+35,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.87763346,106.93500379,37.91
+36,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.88000025,106.96241747,40.27
+37,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.88179505,106.98571009,42.33
+38,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.88786691,106.95285779,38.98
+39,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.94026628,107.39209165,81.08
+40,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.93100373,107.40770889,82.84
+41,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.95760773,107.46274249,88.08
+42,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.98124299,107.47001671,88.56
+43,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,21.01480816,107.45520312,86.77
+44,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,21.0309294,107.48706844,90.01
+45,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,21.03770082,107.49762628,91.09
+46,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,21.03904449,107.48683621,89.97
+47,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.96871312,107.49147725,90.91
+48,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,21.05618541,107.51707112,93.09
+49,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,21.07981771,107.35729578,76.58
+50,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,21.09629916,107.38888361,79.94
+51,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,21.14523433,107.42723879,84.41
+52,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,21.14657393,107.39806337,81.43
+53,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,21.16411948,107.39819208,81.72
+54,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,21.18688101,107.42705944,85.09
+55,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,21.22928484,107.39843266,83.16
+56,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,21.16192368,107.47359471,89.42
+57,lao_cai,"Lithosols and Ferric Acrisols,fine textured, steeply dissected to mountainous",I,I-Af-3c,22.70435954,103.4196345,91.26
+58,son_la,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,20.54257818,103.96705427,106.07
+59,lao_cai,"Ferric Acrisols within 63cm,fine textured, styeeply dissected to mountainous",Af,Af63-3c,22.69564722,103.56503805,78.28
+60,quang_ninh,"Lithosols and Ferric Acrisols,fine textured, steeply dissected to mountainous",I,I-Af-3c,21.53429324,108.00705646,153.46
+61,thai_nguyen,"Gleyic Acrisols within 17cm, coarse and medium textured, level to gently undulating and rolling to hilly",Ag,Ag17-1/2ab,21.36643992,106.01222909,16.48
+62,phu_tho,"Gleyic Acrisols within 17cm, coarse and medium textured, level to gently undulating and rolling to hilly",Ag,Ag17-1/2ab,21.18625005,105.24647693,15.27
+63,hai_duong,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,20.90817713,106.27742479,9.17
+64,hung_yen,"Eutric Fluvisols within 72 cm, medium textured, level to gently undulating",Je,Je72-2a,20.73493718,106.00864176,2.77
+65,vinh_phuc,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,21.04452783,105.52230582,20.71
+66,thanh_hoa,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,19.80766242,105.85299853,7.09
+67,quang_ninh,"Eutric Gleysols within 55cm,fine textured, level to gently undulating",Ge,Ge55-3a,20.91059164,106.76983028,21.96
+68,ha_nam,"Lithosols, Chromic Luvisols and Calcic Cambbisols, steeply dissected to mountainous",I,I-Lc-Bk-c,20.52316807,105.73527891,28.65
+69,hai_phong,"Thionic Fluvisols within 13 cm, fine textured, level to gently undulating",Jt,Jt13-3a,20.72050497,106.52935153,3.36
+70,hai_phong,"Eutric Regosols within 83 cm, coarse textured, level to gently undulating and rolling to hilly",Re,Re83-1ab,20.71767307,106.76862241,21.74
+71,hoa_binh,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,20.3987007,105.6041049,25.51
+72,hoa_binh,"Lithosols, Chromic Luvisols and Calcic Cambbisols, steeply dissected to mountainous",I,I-Lc-Bk-c,20.25865797,105.50458683,33.57
+73,thanh_hoa,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,19.97505168,105.49189659,35.93
+74,nam_dinh,"Eutric Regosols within 83 cm, coarse textured, level to gently undulating and rolling to hilly",Re,Re83-1ab,20.2554882,106.42093837,18.88
+75,thanh_hoa,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,19.22057308,105.74709198,65.3
+76,nghe_an,"Lithosols, Chromic Luvisols and Calcic Cambbisols, steeply dissected to mountainous",I,I-Lc-Bk-c,19.16527131,105.23586658,34.04
+77,nghe_an,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,18.94054575,105.27876731,49.87
+78,nghe_an,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,19.05286017,105.57589995,71.79
+79,ha_tinh,"Dystric Gleysols within 29cm,fine textured, level to gently undulating",Gd,Gd29-3a,18.32871297,105.99221664,11.44
+80,ha_tinh,"Eutric Regosols within 83 cm, coarse textured, level to gently undulating and rolling to hilly",Re,Re83-1ab,18.4858452,105.89995331,14.51
+81,ha_tinh,"Gleyic Acrisols within 17cm, coarse and medium textured, level to gently undulating and rolling to hilly",Ag,Ag17-1/2ab,18.22548174,105.73183938,21.93
+82,ha_tinh,"Eutric Regosols within 83 cm, coarse textured, level to gently undulating and rolling to hilly",Re,Re83-1ab,18.19713206,106.22339001,39.6
+83,quang_binh,"Lithosols, Chromic Luvisols and Calcic Cambbisols, steeply dissected to mountainous",I,I-Lc-Bk-c,17.43406326,106.15471521,49.73
+84,quang_binh,"Eutric Regosols within 83 cm, coarse textured, level to gently undulating and rolling to hilly",Re,Re83-1ab,17.60052664,106.5510378,16.77
+85,quang_binh,"Dystric Gleysols within 29cm,fine textured, level to gently undulating",Gd,Gd29-3a,17.26530073,106.8408509,32.18
+86,quang_binh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,17.26804031,106.30119037,40.56
+87,quang_binh,"Lithosols, Chromic Luvisols and Calcic Cambbisols, steeply dissected to mountainous",I,I-Lc-Bk-c,17.19165608,106.38299541,39.69
+88,quang_tri,"Chromic Luvisols within 100 cm, steeply dissected to mountainous",Lc,Lc100-c,16.97865844,107.10464146,20.55
+89,quang_tri,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,16.69780945,107.18139915,14.43
+90,hue,"Eutric Regosols within 83 cm, coarse textured, level to gently undulating and rolling to hilly",Re,Re83-1ab,16.53217913,107.62915579,8.64
+91,quang_tri,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,16.49555525,106.66487898,56.24
+92,hue,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,16.25091606,107.68867623,25.86
+93,da_nang,"Eutric Regosols within 83 cm, coarse textured, level to gently undulating and rolling to hilly",Re,Re83-1ab,16.30017026,108.01025494,34.16
+94,da_nang,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,15.98298637,108.11683873,12.1
+95,quang_ngai,"Eutric Regosols within 83 cm, coarse textured, level to gently undulating and rolling to hilly",Re,Re83-1ab,15.5258729,108.62394169,48.96
+96,da_nang,"Dystric Gleysols within 29cm,fine textured, level to gently undulating",Gd,Gd29-3a,15.7437345,108.28442534,35.65
+97,quang_nam,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,15.5403326,108.33446093,33.78
+98,quang_ngai,"Rhodic Ferrasols within 33cm,fine textured, level to gently undulating and rolling to hilly",Fr,Fr33-3ab,15.26623446,108.89214622,18.66
+99,quang_ngai,"Dystric Gleysols within 29cm,fine textured, level to gently undulating",Gd,Gd29-3a,15.25187164,108.73188677,16.46
+100,quang_ngai,"Ferric Acrisols within 61cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af61-1/2ab,15.12281614,108.71695871,9.39
+101,quang_ngai,"Dystric Gleysols within 29cm,fine textured, level to gently undulating",Gd,Gd29-3a,14.73804011,108.96035601,45.8
+102,quang_ngai,"Ferric Acrisols within 61cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af61-1/2ab,14.78075616,108.94397137,40.74
+103,kon_tum,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,14.57368808,107.85611079,29.36
+104,kon_tum,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,14.50083197,108.30238782,36.6
+105,kon_tum,"Rhodic Ferrasols within 33cm,fine textured, level to gently undulating and rolling to hilly",Fr,Fr33-3ab,14.21506516,108.65286315,71.87
+106,binh_dinh,"Ferric Acrisols within 61cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af61-1/2ab,14.15111735,109.10159868,42.87
+107,gia_lai,"Acric Ferrasols within 14cm,fine textured, level to gently undulating and rolling to hilly",Fa,Fa14-3ab,13.99160674,108.14313679,20.75
+108,gia_lai,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,13.89764689,108.5962691,53.5
+109,kon_tum,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,14.07938701,107.36190605,75.11
+110,gia_lai,"Rhodic Ferrasols within 33cm,fine textured, level to gently undulating and rolling to hilly",Fr,Fr33-3ab,13.84161864,107.64121674,50.69
+111,binh_dinh,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,13.89982291,109.25781255,13.63
+112,gia_lai,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,13.858877,108.43845332,35.98
+113,gia_lai,"Pellic Vertisols within 64 cm, fine textured, level to gently undulating",Vp,Vp64-3a,13.62452819,108.19589276,22.43
+114,gia_lai,"Pellic Vertisols within 64 cm, fine textured, level to gently undulating",Vp,Vp64-3a,13.67461936,107.57769857,59.31
+115,gia_lai,"Ferric Acrisols within 61cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af61-1/2ab,13.5129645,108.39678582,45.16
+116,gia_lai,"Ferric Acrisols within 61cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af61-1/2ab,13.35952693,107.78054632,61.23
+117,gia_lai,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,13.45754301,107.64183234,63.8
+118,gia_lai,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,13.40892332,108.18087072,45.03
+119,phu_yen,"Ferric Acrisols within 61cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af61-1/2ab,13.01086866,108.69803415,43.63
+120,dak_lak,"Rhodic Ferrasols within 33cm,fine textured, level to gently undulating and rolling to hilly",Fr,Fr33-3ab,12.8808231,108.26870453,19.29
+121,dak_lak,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,13.09996926,107.88135153,58.08
+122,phu_yen,"Pellic Vertisols within 64 cm, fine textured, level to gently undulating",Vp,Vp64-3a,13.01746667,109.03166944,10.29
+123,phu_yen,"Dystric Gleysols within 29cm,fine textured, level to gently undulating",Gd,Gd29-3a,13.00974541,109.35396333,29.59
+124,dak_lak,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,12.96862247,107.63683107,71.22
+125,ninh_thuan,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,11.97531099,108.83823129,33.62
+126,dak_nong,"Pellic Vertisols within 64 cm, fine textured, level to gently undulating",Vp,Vp64-3a,12.62392895,107.7433177,42.5
+127,dak_nong,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,12.75003351,107.67321043,54.41
+128,phu_yen,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,12.67016229,109.2854923,50.96
+129,dak_lak,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,12.46538204,108.20862985,27.38
+130,khanh_hoa,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,12.63585221,109.41859494,57.79
+131,khanh_hoa,"Ferric Acrisols within 61cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af61-1/2ab,12.44748194,109.03811388,21.07
+132,khanh_hoa,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,12.39589945,109.23889192,25.36
+133,dak_nong,"Rhodic Ferrasols within 33cm,fine textured, level to gently undulating and rolling to hilly",Fr,Fr33-3ab,12.03629593,107.38326006,35.37
+134,khanh_hoa,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,12.20040299,109.18088716,15.37
+135,binh_phuoc,"Pellic Vertisols within 64 cm, fine textured, level to gently undulating",Vp,Vp64-3a,12.09134335,107.03056186,50.46
+136,khanh_hoa,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,12.08310995,108.7223143,40.86
+137,binh_phuoc,"Gleyic Acrisols within 16cm, medium textured, level to gently undulating",Ag,Ag16-2a,12.05242675,106.8479414,36.13
+138,binh_phuoc,"Ferric Acrisols within 61cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af61-1/2ab,11.56152629,106.52872299,29.91
+139,ninh_thuan,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,11.9639665,108.51340448,49.87
+140,binh_phuoc,"Gleyic Acrisols within 16cm, medium textured, level to gently undulating",Ag,Ag16-2a,11.95365163,106.43393942,38.73
+141,lam_dong,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,11.68262219,108.29846069,20.72
+142,lam_dong,"Rhodic Ferrasols within 33cm,fine textured, level to gently undulating and rolling to hilly",Fr,Fr33-3ab,11.73424887,108.37681686,31.01
+143,binh_phuoc,"Gleyic Acrisols within 16cm, medium textured, level to gently undulating",Ag,Ag16-2a,11.8090895,106.44816991,30.65
+144,ninh_thuan,"Chromic Luvisols within 99 cm, medium textured, rolling to hilly",Lc,Lc99-2b,11.65952128,108.91527486,5.92
+145,lam_dong,"Orthic Ferrasols within 102cm,fine textured, level to gently undulating and rolling to hilly",Fo,Fo102-3ab,11.5981331,108.04484644,10.98
+146,ninh_thuan,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,11.71684898,108.54641524,34.79
+147,binh_phuoc,"Gleyic Acrisols within 16cm, medium textured, level to gently undulating",Ag,Ag16-2a,11.68484871,106.38657832,37.42
+148,ninh_thuan,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,11.58067873,109.03681771,21.59
+149,tay_ninh,"Thionic Fluvisols within 13 cm, fine textured, level to gently undulating",Jt,Jt13-3a,11.47555348,105.8722856,30.24
+150,dong_nai,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,11.3079145,107.45357998,41.0
+151,tay_ninh,"Gleyic Acrisols within 16cm, medium textured, level to gently undulating",Ag,Ag16-2a,11.13214514,106.17512725,23.67
+152,dong_nai,"Pellic Vertisols within 64 cm, fine textured, level to gently undulating",Vp,Vp64-3a,10.995209,107.44368193,31.22
+153,binh_thuan,"Chromic Luvisols within 99 cm, medium textured, rolling to hilly",Lc,Lc99-2b,11.1026764,108.25741979,20.27
+154,binh_thuan,"Dystric Gleysols within 29cm,fine textured, level to gently undulating",Gd,Gd29-3a,11.15904353,107.64262281,47.48
+155,ho_chi_minh,"Thionic Fluvisols within 14 cm, fine textured, level to gently undulating",Jt,Jt14-3a,10.80968352,106.64573956,2.3
+156,tay_ninh,"Thionic Fluvisols within 13 cm, fine textured, level to gently undulating",Jt,Jt13-3a,11.06257527,106.27122497,35.05
+157,dong_nai,"Rhodic Ferrasols within 33cm,fine textured, level to gently undulating and rolling to hilly",Fr,Fr33-3ab,10.82459142,107.21876325,27.7
+158,ho_chi_minh,"Gleyic Acrisols within 16cm, medium textured, level to gently undulating",Ag,Ag16-2a,10.94463062,106.73385829,17.66
+159,dong_nai,"Ferric Acrisols within 61cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af61-1/2ab,10.95696348,107.61885085,50.79
+160,binh_thuan,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,10.92406561,107.86234804,29.43
+161,binh_thuan,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,10.94351875,108.15242417,18.54
+162,dong_thap,"Ferric Acrisols within 61cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af61-1/2ab,10.95750346,105.6761292,45.59
+163,binh_thuan,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,10.83919398,107.67062479,51.97
+164,dong_thap,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,10.91452784,105.42410067,46.36
+165,dong_thap,"Eutric Fluvisols within 72 cm, medium textured, level to gently undulating",Je,Je72-2a,10.63252713,105.4441284,22.29
+166,long_an,"Thionic Fluvisols within 13 cm, fine textured, level to gently undulating",Jt,Jt13-3a,10.74230837,106.00586099,16.58
+167,ba_ria_vung_tau,"Eutric Regosols within 83 cm, coarse textured, level to gently undulating and rolling to hilly",Re,Re83-1ab,10.53175621,107.47819095,25.73
+168,ben_tre,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,10.21807932,106.18704919,19.16
+169,an_giang,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,10.8977895,105.19300493,42.47
+170,long_an,"Gleyic Acrisols within 16cm, medium textured, level to gently undulating",Ag,Ag16-2a,10.82569025,106.05384913,17.88
+171,dong_thap,"Thionic Fluvisols within 14 cm, fine textured, level to gently undulating",Jt,Jt14-3a,10.54093906,105.83033073,21.92
+172,ba_ria_vung_tau,"Ferric Acrisols within 61cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af61-1/2ab,10.62005535,107.61449739,41.53
+173,ba_ria_vung_tau,"Eutric Fluvisols within 73 cm, fine textured, level to gently undulating",Je,Je73-3a,10.46578478,107.03524094,24.23
+174,an_giang,"Thionic Fluvisols within 14 cm, fine textured, level to gently undulating",Jt,Jt14-3a,10.45102965,105.05624764,10.94
+175,an_giang,"Gleyic Acrisols within 16cm, medium textured, level to gently undulating",Ag,Ag16-2a,10.50275314,104.86302918,28.82
+176,an_giang,"Eutric Gleysols within 55cm,fine textured, level to gently undulating",Ge,Ge55-3a,10.29435858,104.59803718,63.02
+177,kien_giang,"Thionic Fluvisols within 13 cm, fine textured, level to gently undulating",Jt,Jt13-3a,9.85259751,105.13765356,18.38
+178,can_tho,"Thionic Fluvisols within 14 cm, fine textured, level to gently undulating",Jt,Jt14-3a,10.10397988,105.39744018,17.94
+179,vinh_long,"Thionic Fluvisols within 14 cm, fine textured, level to gently undulating",Jt,Jt14-3a,10.08588722,105.99221127,4.51
+180,ben_tre,"Eutric Fluvisols within 73 cm, fine textured, level to gently undulating",Je,Je73-3a,10.04490536,106.70698644,40.95
+181,kien_giang,"Eutric Gleysols within 56cm,fine textured, level to gently undulating",Ge,Ge56-3a,9.92139896,105.15210321,10.58
+182,ca_mau,"Dystric Histosols within 21 cm, level to gently undulating",Od,Od21-a,9.49369911,105.08764915,24.73
+183,ca_mau,"Eutric Gleysols within 55cm,fine textured, level to gently undulating",Ge,Ge55-3a,9.26052566,105.04601745,11.61
+184,soc_trang,"Eutric Gleysols within 55cm,fine textured, level to gently undulating",Ge,Ge55-3a,9.36037359,105.7661643,24.51
+185,ca_mau,"Thionic Fluvisols within 13 cm, fine textured, level to gently undulating",Jt,Jt13-3a,8.9032837,104.82629628,54.94
+186,an_giang,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,10.23691834,103.99146479,128.05
+187,khanh_hoa,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,12.59940412,109.35988924,50.5
+188,quang_ngai,"Eutric Regosols within 83 cm, coarse textured, level to gently undulating and rolling to hilly",Re,Re83-1ab,15.4807015,108.64240291,43.57
+189,quang_ngai,"Eutric Regosols within 83 cm, coarse textured, level to gently undulating and rolling to hilly",Re,Re83-1ab,15.48438129,108.61649844,45.11
+190,quang_ngai,"Eutric Regosols within 83 cm, coarse textured, level to gently undulating and rolling to hilly",Re,Re83-1ab,15.49601168,108.66880169,44.12
+191,tuyen_quang,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,21.63612561,105.202184,13.12
+192,thai_nguyen,"Ferric Acrisols within 60cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af60-1/2ab,21.5402645,106.08608248,19.41
+193,lang_son,"Lithosols, Chromic Luvisols and Calcic Cambbisols, steeply dissected to mountainous",I,I-Lc-Bk-c,21.75439871,106.38179827,23.07
+194,cao_bang,"Lithosols and Ferric Acrisols,fine textured, steeply dissected to mountainous",I,I-Af-3c,22.9340619,106.12638355,25.51
+195,cao_bang,"Lithosols and Ferric Acrisols,fine textured, steeply dissected to mountainous",I,I-Af-3c,22.79077181,106.65361894,49.39
+196,ha_giang,"Lithosols, Chromic Luvisols and Calcic Cambbisols, steeply dissected to mountainous",I,I-Lc-Bk-c,23.20784358,105.12182762,79.23
+197,yen_bai,"Chromic Luvisols within 100 cm, steeply dissected to mountainous",Lc,Lc100-c,21.37796532,104.0618997,53.44
+198,lang_son,"Lithosols and Ferric Acrisols,fine textured, steeply dissected to mountainous",I,I-Af-3c,21.8073474,107.12374594,78.15
+199,quang_ninh,"Lithosols and Ferric Acrisols,fine textured, steeply dissected to mountainous",I,I-Af-3c,21.62231326,107.85063219,142.46
+200,ha_giang,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,22.88779412,105.21849728,51.09
+201,quang_binh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,17.91119563,106.49310952,51.37
+202,quang_binh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,17.93501163,106.52804167,53.11
+203,quang_binh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,17.94284983,106.52026832,54.12
+204,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,21.431677,107.91241998,140.51
+205,quang_ninh,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,21.29882276,107.38284935,83.8
+206,quang_ninh,"Eutric Gleysols within 55cm,fine textured, level to gently undulating",Ge,Ge55-3a,20.85090558,106.8433773,32.07
+207,quang_ninh,"Eutric Gleysols within 55cm,fine textured, level to gently undulating",Ge,Ge55-3a,20.98299631,106.77933248,18.14
+208,quang_ninh,"Eutric Gleysols within 55cm,fine textured, level to gently undulating",Ge,Ge55-3a,20.94899986,106.83529128,25.01
+209,bac_lieu,"Eutric Fluvisols within 73 cm, fine textured, level to gently undulating",Je,Je73-3a,9.00711126,105.45573646,34.39
+210,tra_vinh,"Eutric Fluvisols within 73 cm, fine textured, level to gently undulating",Je,Je73-3a,9.84766531,106.63127385,38.49
+211,binh_thuan,"Eutric Regosols within 83 cm, coarse textured, level to gently undulating and rolling to hilly",Re,Re83-1ab,11.09818339,108.5027968,47.0
+212,ninh_thuan,"Ferric Acrisols within 61cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af61-1/2ab,11.83636109,109.16131917,37.17
+213,khanh_hoa,"Ferric Acrisols within 61cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af61-1/2ab,11.93079841,109.20855438,40.19
+214,khanh_hoa,"Eutric Regosols within 83 cm, coarse textured, level to gently undulating and rolling to hilly",Re,Re83-1ab,11.93834672,109.24265795,41.16
+215,khanh_hoa,"Ferric Acrisols within 61cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af61-1/2ab,11.96537659,109.16158615,34.68
+216,khanh_hoa,"Ferric Acrisols within 61cm,coarse and  medium textured, level to gentlyundulating and rolling to hilly",Af,Af61-1/2ab,12.07525713,109.18763306,25.11
+217,da_nang,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,16.11679122,108.26751749,9.84
+218,da_nang,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,16.2476642,108.07022091,25.7
+219,binh_dinh,"Pellic Vertisols within 64 cm, fine textured, level to gently undulating",Vp,Vp64-3a,13.44134681,109.29502434,38.85
+220,binh_dinh,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,13.46632031,109.32271962,36.93
+221,phu_yen,"Pellic Vertisols within 64 cm, fine textured, level to gently undulating",Vp,Vp64-3a,13.31351896,109.25741071,30.74
+222,binh_dinh,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,13.53447519,109.27578211,28.29
+223,quang_nam,"Orthic Acrisols within 90cm, medium and fine textured, steeply dissected to mountainous",Ao,Ao90-2/3c,15.30023227,107.77982061,36.95
+224,binh_dinh,"Dystric Gleysols within 29cm,fine textured, level to gently undulating",Gd,Gd29-3a,13.86475584,109.25178913,9.73
+225,binh_dinh,"Dystric Gleysols within 29cm,fine textured, level to gently undulating",Gd,Gd29-3a,13.82720602,109.16817964,7.42
+226,binh_dinh,"Dystric Gleysols within 29cm,fine textured, level to gently undulating",Gd,Gd29-3a,13.77157988,109.25798255,4.32
+227,binh_dinh,"Dystric Gleysols within 29cm,fine textured, level to gently undulating",Gd,Gd29-3a,14.17037432,109.1883418,43.21
+228,binh_dinh,"Dystric Gleysols within 29cm,fine textured, level to gently undulating",Gd,Gd29-3a,14.2810688,109.18192383,55.53
+229,hue,"Dystric Gleysols within 29cm,fine textured, level to gently undulating",Gd,Gd29-3a,16.45582988,107.61790898,3.01
+230,hai_phong,"Orthic Acrisols within 107cm, medium textured,rolling to hilly and steeply dissected to mountainous",Ao,Ao107-2bc,20.81968581,106.51382834,11.07

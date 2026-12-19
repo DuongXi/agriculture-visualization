@@ -19,7 +19,6 @@ dist/
 
 # Dataset files
 dataset/
-rice_yield/
 
 # Jupyter
 .ipynb_checkpoints/
