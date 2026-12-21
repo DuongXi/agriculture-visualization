@@ -44,8 +44,8 @@ def render_dashboard():
     urea_peak = ey.loc[ey["urea_paddy_ratio"].idxmax()]
 
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Mekong drought-salinity shock, s1 (2016)", f"{mk_s1.loc[2016]:.1f} quintals/ha", f"{mk_drop_16:.1f}% vs. 2015")
-    k2.metric("Red River Typhoon Yagi shock, s4 (2024)", f"{rr_s4.loc[2024]:.1f} quintals/ha", f"{rr_drop_24:.1f}% vs. 2023")
+    k1.metric("Mekong drought-salinity event, s1 (2016)", f"{mk_s1.loc[2016]:.1f} quintals/ha", f"{mk_drop_16:.1f}% vs. 2015")
+    k2.metric("Red River Typhoon Yagi event, s4 (2024)", f"{rr_s4.loc[2024]:.1f} quintals/ha", f"{rr_drop_24:.1f}% vs. 2023")
     k3.metric("National pesticide use (2024)", f"{pest_ann.iloc[-1]['pesticide_usage']:.2f} kg/ha", f"{pest_ratio:.1f}× vs. 1995", delta_color="inverse")
     k4.metric(f"Peak urea-to-paddy price ratio ({int(urea_peak['year'])})", f"{urea_peak['urea_paddy_ratio']:.2f}×", "Urea costs surged", delta_color="inverse")
 

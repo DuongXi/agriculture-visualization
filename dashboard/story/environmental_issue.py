@@ -396,7 +396,7 @@ def build_07_event_timeline(
     return fig
 
 
-def build_08_dual_shocks(df: pd.DataFrame) -> go.Figure:
+def build_08_events_comparison(df: pd.DataFrame) -> go.Figure:
     mk1 = (
         df[df["region"].eq("Mekong") & df["season_id"].eq("s1")]
         .groupby("year", as_index=False)
@@ -442,7 +442,7 @@ def build_08_dual_shocks(df: pd.DataFrame) -> go.Figure:
     for r in (1, 2):
         fig.add_vrect(x0=2023.6, x1=2024.4, fillcolor="#ef4444", opacity=0.18, line_width=0, layer="below", row=r, col=2)
 
-    base_layout(fig, height=620, title="Two Extreme Shocks: Prolonged MD Drought-Salinity vs. RRD Typhoon Flooding")
+    base_layout(fig, height=620, title="Selected Events: MD Drought-Salinity and RRD Typhoon Flooding")
     return fig
 
 

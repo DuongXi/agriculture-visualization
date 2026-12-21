@@ -98,7 +98,7 @@ def build_story_dashboard_catalog(
             "part": "Environmental",
             "category": "Events & Disasters",
             "title": "5. Event Timeline Across Both Deltas (1995-2025)",
-            "question": "Which disaster, disease, policy and trade shocks overlapped?",
+            "question": "Which disaster, disease, policy and trade events overlapped?",
             "insight": (
                 "Environmental events are interconnected: the 2015-2016 drought and salinity crisis (HAZ-2015-01) was followed "
                 "by Resolution 120 (POL-2017-01), overlapping 2019-2020 drought and COVID-19 (EPI-2020-01), then the one-million-hectare "
@@ -114,11 +114,11 @@ def build_story_dashboard_catalog(
             ),
         },
         {
-            "id": "08_dual_shocks",
+            "id": "08_events_comparison",
             "part": "Environmental",
             "category": "Events & Disasters",
-            "title": "6. Two Extreme Shocks: Mekong Drought-Salinity vs. Red River Typhoon Yagi",
-            "question": "How large were the observed yield drops during major shocks?",
+            "title": "6. Selected Events: Mekong Drought-Salinity and Red River Typhoon Yagi",
+            "question": "How did rice yields and related climate indicators vary around these events?",
             "insight": (
                 f"Mekong Winter-Spring yields fell {mk_drop_16:.1f}% in 2016 ({mk_s1.loc[2015]:.1f} to {mk_s1.loc[2016]:.1f} quintals/ha) "
                 f"and declined again in 2020 amid prolonged drought and salinity. Red River Summer yields were stable in 2019-2023 "
@@ -126,7 +126,7 @@ def build_story_dashboard_catalog(
             ),
             "decision": "Tailor adaptation: prioritize freshwater storage, salinity barriers and rice-shrimp rotations in the Mekong; use lodging-resistant varieties, rapid drainage and early harvest in the Red River Delta.",
             "caveat": "Timing suggests a strong hypothesis, but disease, varieties and water management still need to be accounted for.",
-            "figure": build_08_dual_shocks(data["rice_environment"]),
+            "figure": build_08_events_comparison(data["rice_environment"]),
         },
         {
             "id": "12_soil_depth_profile",
