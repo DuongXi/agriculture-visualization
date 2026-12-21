@@ -114,7 +114,7 @@ def render_temporal_map(
     with st.expander("Xem bảng dữ liệu theo thời gian (1995-2024)"):
         display_pivot = pivoted.reindex(columns=timeline_years)
         display_pivot.index.name = "Tỉnh/thành"
-        st.dataframe(display_pivot, width='stretch')
+        st.dataframe(display_pivot, use_container_width=True)
 
 
 def render_map(
@@ -252,7 +252,7 @@ def render_map(
         )
         st.plotly_chart(
             fig,
-            width='stretch',
+            use_container_width=True,
             on_select="rerun",
             selection_mode="points",
             key=map_key,
@@ -286,7 +286,7 @@ def render_map(
             labels={metric: metric_label, "Name": ""},
         )
         bar.update_layout(margin=dict(l=0, r=0, t=0, b=0), coloraxis_showscale=False)
-        st.plotly_chart(bar, width='stretch')
+        st.plotly_chart(bar, use_container_width=True)
 
     with st.expander("Xem bảng dữ liệu"):
         st.dataframe(
@@ -302,7 +302,7 @@ def render_map(
                 "do_am": "Độ ẩm (%)",
                 "nhiet_do": "Nhiệt độ (°C)",
             }),
-            width='stretch',
+            use_container_width=True,
             hide_index=True,
         )
 
@@ -453,7 +453,7 @@ def render_two_regions():
             )
             if not soil_features:
                 st.warning("Không có polygon loại đất giao với vùng đang chọn.")
-        st.plotly_chart(fig, width='stretch')
+        st.plotly_chart(fig, use_container_width=True)
 
     with right:
         if map_layer == "Loại đất":
@@ -467,7 +467,7 @@ def render_two_regions():
                 for code in visible_soil_codes
                 for code_features in [[f for f in soil_features if f["properties"]["domsoil"] == code]]
             ]
-            st.dataframe(soil_summary, width='stretch', hide_index=True)
+            st.dataframe(soil_summary, use_container_width=True, hide_index=True)
             st.caption(
                 "Lớp đất là dữ liệu phân loại tĩnh; ranh giới polygon được giới hạn "
                 "theo GeoJSON vùng, không biểu diễn biến động theo năm."
@@ -496,6 +496,6 @@ def render_two_regions():
                 }
                 for f in visible_features
             ],
-            width='stretch',
+            use_container_width=True,
             hide_index=True,
         )

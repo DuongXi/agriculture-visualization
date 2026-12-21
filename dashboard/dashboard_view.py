@@ -93,10 +93,10 @@ def render_dashboard():
                     data=item["png_bytes"],
                     file_name=f"{item['id']}.png",
                     mime="image/png",
-                    width="stretch",
+                    use_container_width=True,
                 )
             st.markdown(f"🔎 **Question:** {item['question']}")
-            st.image(item["png_bytes"], width="stretch")
+            st.image(item["png_bytes"], use_container_width=True)
             c_ins, c_dec = st.columns(2)
             with c_ins:
                 st.info(f"**Key finding:** {item['insight']}")
