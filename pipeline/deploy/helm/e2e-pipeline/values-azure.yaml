@@ -1,0 +1,21 @@
+# =============================================================
+# Azure AKS Override Values
+# =============================================================
+# Usage: helm install e2e-pipeline ./helm/e2e-pipeline -f helm/e2e-pipeline/values-azure.yaml
+
+global:
+  imageRegistry: "" # Set to your ACR: yourregistry.azurecr.io
+  storageClass: managed-premium
+
+postgresql:
+  primary:
+    persistence:
+      storageClass: managed-premium
+
+kafka:
+  persistence:
+    storageClass: managed-premium
+
+minio:
+  persistence:
+    storageClass: managed-premium

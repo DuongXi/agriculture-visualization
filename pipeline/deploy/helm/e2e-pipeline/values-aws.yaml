@@ -1,0 +1,21 @@
+# =============================================================
+# AWS EKS Override Values
+# =============================================================
+# Usage: helm install e2e-pipeline ./helm/e2e-pipeline -f helm/e2e-pipeline/values-aws.yaml
+
+global:
+  imageRegistry: "" # Set to your ECR: 123456789.dkr.ecr.us-east-1.amazonaws.com
+  storageClass: gp3
+
+postgresql:
+  primary:
+    persistence:
+      storageClass: gp3
+
+kafka:
+  persistence:
+    storageClass: gp3
+
+minio:
+  persistence:
+    storageClass: gp3

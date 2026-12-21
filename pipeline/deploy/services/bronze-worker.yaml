@@ -1,0 +1,23 @@
+services:
+  bronze-worker:
+    image: e2e-rice-runtime:local
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      target: pipeline-runtime
+    command: [python, -m, etl.pipelines.team, receive, --store, s3://bronze]
+    environment:
+      PYTHONPATH: /opt/pipeline/src:/opt/pipeline
+      KAFKA_BROKER: kafka:29092
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-pipeline}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-local_minio_password}
+    volumes:
+      - ../../src:/opt/pipeline/src:ro
+      - ../../dataset/Bronze:/opt/pipeline/dataset/Bronze:ro
+    depends_on:
+      storage-init:
+        condition: service_completed_successfully
+    networks: [pipeline]
+    restart: unless-stopped
+    mem_limit: 512m

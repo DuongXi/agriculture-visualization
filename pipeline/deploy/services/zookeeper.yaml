@@ -1,0 +1,26 @@
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    volumes:
+    - zookeeper_data:/var/lib/zookeeper/data
+    - zookeeper_log:/var/lib/zookeeper/log
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - cub zk-ready localhost:2181 5
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+    mem_limit: 512m
+    networks:
+    - pipeline
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    restart: unless-stopped

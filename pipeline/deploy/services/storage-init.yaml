@@ -1,0 +1,55 @@
+services:
+  storage-init:
+    image: e2e-rice-runtime:local
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      target: pipeline-runtime
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: '5432'
+      POSTGRES_DB: ${POSTGRES_DB:-rice}
+      POSTGRES_USER: ${POSTGRES_USER:-pipeline}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_pipeline}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-pipeline}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-local_minio_password}
+      KAFKA_BROKER: kafka:29092
+      KAFKA_TOPIC: rice_weather
+      REDIS_HOST: redis
+      WAREHOUSE_TARGET: ${WAREHOUSE_TARGET:-postgres}
+      SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT:-}
+      SNOWFLAKE_USER: ${SNOWFLAKE_USER:-}
+      SNOWFLAKE_PASSWORD: ${SNOWFLAKE_PASSWORD:-}
+      SNOWFLAKE_WAREHOUSE: ${SNOWFLAKE_WAREHOUSE:-PIPELINE_WH}
+      SNOWFLAKE_DATABASE: ${SNOWFLAKE_DATABASE:-PIPELINE_DB}
+      SNOWFLAKE_ROLE: ${SNOWFLAKE_ROLE:-PIPELINE_ROLE}
+      PYTHONPATH: /opt/pipeline/src:/opt/pipeline
+      SPARK_MASTER_URL: spark://spark-master:7077
+      SPARK_LOCAL_IP: 0.0.0.0
+    volumes:
+    - ../../src:/opt/pipeline/src:ro
+    - ../../src/tests/fixtures/rice_pipeline:/opt/pipeline/fixtures:ro
+    - ../../migrations:/opt/pipeline/migrations:ro
+    command:
+    - python
+    - -m
+    - etl.pipelines
+    - bootstrap
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: 'no'
+    networks:
+    - pipeline
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'

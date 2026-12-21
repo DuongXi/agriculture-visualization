@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2160" height="800" viewBox="0 0 2160 800" role="img" aria-labelledby="title desc">
+  <title id="title">Rice data warehouse architecture</title>
+  <desc id="desc">Ingestion and Kafka deliver rice and weather data to MinIO Bronze. Spark validates the data for MinIO Silver and aggregates it for PostgreSQL Gold. Data marts support Power BI reporting. Airflow schedules the pipeline.</desc>
+  <style>
+    text { font-family:"Liberation Sans",Arial,sans-serif; text-anchor:middle; font-weight:bold; font-size:24px; fill:#103e32 }
+    .detail { font-size:21px; font-weight:normal; fill:#396554 }
+    .band { fill:white; font-size:26px }
+    .route { fill:none; stroke:#08786c; stroke-width:4 }
+  </style>
+  <defs>
+    <g id="storage" stroke="#126348" stroke-width="3">
+      <path d="M-35-23v46a35 11 0 0 0 70 0v-46Z"/>
+      <ellipse cy="-23" rx="35" ry="11" fill="#edfff4"/>
+      <path d="M-35-7a35 11 0 0 0 70 0M-35 8a35 11 0 0 0 70 0" fill="none"/>
+    </g>
+    <g id="file" stroke="#197555" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M-16-21H4L16-9V21H-16Z" fill="#d7f4e3"/>
+      <path d="M4-21V-9H16M-9 0H9M-9 9H9" fill="none"/>
+    </g>
+    <path id="process" d="M-35-30h70l17 30-17 30h-70L-52 0Z" fill="#daf4e7" stroke="#126348" stroke-width="3"/>
+    <path id="link" class="route" d="M0 0h40m-10-10 10 10-10 10"/>
+  </defs>
+  <rect width="2160" height="800" fill="#f6faf7"/>
+  <text x="1080" y="66" style="font-size:50px">Rice data warehouse architecture</text>
+  <text x="1080" y="112" class="detail" style="font-size:29px">Mekong and Red River deltas · 1995–2024</text>
+  <g transform="translate(0 80)">
+  <rect x="315" y="70" width="1595" height="66" rx="16" fill="#075841"/>
+  <text class="band" x="1112" y="112">Apache Airflow · Scheduling and orchestration</text>
+  <g id="sources">
+    <rect x="20" y="158" width="276" height="536" rx="18" fill="#dbf1e3"/>
+    <text x="158" y="212" style="font-size:29px">Data sources</text>
+    <rect x="34" y="244" width="248" height="160" rx="14" fill="white"/>
+    <rect x="34" y="420" width="248" height="160" rx="14" fill="white"/>
+    <g transform="translate(158 292)" stroke="#126348" stroke-width="3" fill="#95d9a9" stroke-linejoin="round">
+      <path d="M-9 26Q-12-37 29-17M-9 26Q-22 16-32-7Q-8-1-9 26M-9 26Q-2 1 22-2Q3 22-9 26"/>
+      <g fill="#e8cb65" stroke="#946b24" stroke-width="1.5">
+        <ellipse cx="3" cy="-19" rx="4" ry="8" transform="rotate(28 3 -19)"/>
+        <ellipse cx="14" cy="-19" rx="4" ry="8" transform="rotate(-15 14 -19)"/>
+        <ellipse cx="25" cy="-16" rx="4" ry="8" transform="rotate(-40 25 -16)"/>
+        <ellipse cx="34" cy="-9" rx="4" ry="8" transform="rotate(-36 34 -9)"/>
+      </g>
+    </g>
+    <text x="158" y="349">Rice production</text>
+    <text class="detail" x="158" y="381">Area, output, yield</text>
+    <g transform="translate(158 470)" stroke-width="3">
+      <circle cx="-17" cy="-13" r="16" fill="#ffe799" stroke="#b48c2e"/>
+      <path d="M-20 10a12 12 0 0 1 0-24 20 20 0 0 1 38 1 12 12 0 1 1 2 23Z" stroke="#126348" fill="#d5f4e2"/>
+      <path d="M-11 17l-5 10M3 17l-5 10M17 17l-5 10" stroke="#08786c" stroke-linecap="round"/>
+    </g>
+    <text x="158" y="527">Weather</text>
+    <text class="detail" x="158" y="558">Rainfall, temperature</text>
+    <use xlink:href="#file" x="65" y="638"/>
+    <text x="181" y="628" class="detail">APIs · CSV · ZIP</text>
+    <text x="181" y="658" class="detail" style="font-size:18px">Google Drive exports</text>
+  </g>
+  <rect x="315" y="158" width="354" height="536" rx="18" fill="#e6f3eb"/>
+  <rect x="687" y="158" width="916" height="536" rx="18" fill="#dbf1e3"/>
+  <text x="492" y="212" style="font-size:28px">Ingestion and queuing</text>
+  <text x="1145" y="212" style="font-size:28px">Data warehouse platform</text>
+  <rect x="329" y="244" width="326" height="432" rx="14" fill="white"/>
+  <rect x="701" y="244" width="888" height="432" rx="14" fill="white"/>
+  <text x="770" y="343">Bronze</text>
+  <text x="1130" y="343">Silver</text>
+  <g id="pipeline" transform="translate(0 277)">
+  <use xlink:href="#process" x="408" y="163"/>
+  <path class="route" d="M386 150h44l-17 16v10l-10 4v-14Z"/>
+  <text x="408" y="233">Ingestion</text>
+  <text x="408" y="264" class="detail">Collect data</text>
+  <g transform="translate(-16 0)" fill="#b2e7cb" stroke="#126348" stroke-width="3">
+    <rect x="547" y="139" width="86" height="48" rx="8"/>
+    <path d="M561 149v28m15-28v28m15-28v28m15-28v28m15-28v28"/>
+  </g>
+  <text x="574" y="233">Apache Kafka</text><text class="detail" x="574" y="264">Message queue</text>
+  <use xlink:href="#storage" x="770" y="163" fill="#d5f4dc"/>
+  <text x="770" y="233">MinIO</text><text x="770" y="264" class="detail">Raw files</text>
+  <use xlink:href="#process" x="950" y="163"/>
+  <path class="route" d="M955 143l-21 23h14l-4 17 22-24h-15Z"/>
+  <text x="950" y="233">Apache Spark</text><text class="detail" x="950" y="264">Validate</text>
+  <use xlink:href="#storage" x="1130" y="163" fill="#8edeb5"/>
+  <text x="1130" y="233">MinIO</text><text x="1130" y="264" class="detail">Clean data</text>
+    <use xlink:href="#link" x="305" y="163"/>
+    <use xlink:href="#link" x="478" y="163"/>
+    <use xlink:href="#link" x="650" y="163"/>
+    <use xlink:href="#link" x="840" y="163"/>
+    <use xlink:href="#link" x="1020" y="163"/>
+    <use xlink:href="#link" x="1200" y="163"/>
+    <use xlink:href="#process" x="1310" y="163"/>
+    <path class="route" d="M1315 143l-21 23h14l-4 17 22-24h-15Z"/>
+    <text x="1310" y="233">Apache Spark</text>
+    <text x="1310" y="264" class="detail">Aggregate</text>
+    <use xlink:href="#link" x="1380" y="163"/>
+    <text x="1490" y="66">Gold</text>
+    <use xlink:href="#storage" x="1490" y="163" fill="#48bd88"/>
+    <text x="1490" y="233">PostgreSQL</text>
+    <text class="detail" x="1490" y="264">Facts and</text>
+    <text class="detail" x="1490" y="290">dimensions</text>
+    <use xlink:href="#link" x="1553" y="163"/>
+  </g>
+  <g transform="translate(140 0)">
+  <rect x="1482" y="158" width="288" height="536" rx="18" fill="#e6f3eb"/>
+  <text x="1626" y="212" style="font-size:28px">Data marts</text>
+  <rect x="1496" y="244" width="260" height="432" rx="14" fill="white"/>
+  <text x="1626" y="306" class="detail">PostgreSQL views</text>
+  <g fill="#e5f8ee" stroke="#79be99" stroke-width="2">
+    <rect x="1512" y="345" width="228" height="95" rx="10"/>
+    <rect x="1512" y="467" width="228" height="95" rx="10"/>
+  </g>
+  <text x="1626" y="401">Rice production</text>
+  <text x="1626" y="507">Seasonal</text><text x="1626" y="539">agroclimate</text>
+  <use xlink:href="#link" x="1778" y="440"/>
+  <rect x="1826" y="158" width="176" height="536" rx="18" fill="#dbf1e3"/>
+  <text x="1914" y="212" style="font-size:29px">Power BI</text>
+  <g transform="translate(1914 440) scale(.83)" stroke="#075841" stroke-width="6" stroke-linejoin="round">
+    <rect x="-80" y="-60" width="160" height="110" rx="9" fill="white"/>
+    <path d="M0 50v22m-38 0h76M-80 32H80"/>
+    <path d="M-48 15v-27m31 27v-52M15 15v-35m31 35v-62" stroke="#189563" stroke-width="18"/>
+  </g>
+  <text x="1914" y="566" style="font-size:25px">Dashboard</text>
+  </g>
+  </g>
+</svg>

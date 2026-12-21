@@ -17,8 +17,5 @@ __pycache__/
 build/
 dist/
 
-# Dataset files
-dataset/
-
 # Jupyter
 .ipynb_checkpoints/

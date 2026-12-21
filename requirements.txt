@@ -3,3 +3,4 @@ folium>=0.15
 streamlit-folium>=0.18
 shapely>=2.0
 plotly
+kaleido>=1.0

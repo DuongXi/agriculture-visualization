@@ -1,0 +1,3 @@
+province_code,province_name,region_code,latitude,longitude,year,season,month_start,month_end,area_ha,production_thousand_tonnes,source_dataset
+DEMO_MK,  Tỉnh   Mẫu Mekong  ,MEKONG,10.0,105.0,2024,demo_winter_spring,1,4,1000,6.0,synthetic_rice_fixture
+DEMO_RR,  Tỉnh Mẫu RR  ,RR,21.0,106.0,2024,demo_summer,6,10,800,4.0,synthetic_rice_fixture
