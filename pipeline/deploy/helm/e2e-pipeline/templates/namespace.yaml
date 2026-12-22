@@ -1,6 +1,0 @@
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: {{ include "e2e-pipeline.namespace" . }}
-  labels:
-    {{- include "e2e-pipeline.labels" . | nindent 4 }}

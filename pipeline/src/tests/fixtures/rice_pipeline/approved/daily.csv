@@ -1,7 +1,0 @@
-province_code,boundary_version,day,rainfall_mm,temperature_c,humidity_pct
-DEMO_AG,demo,2022-11-01,2,26,78
-DEMO_AG,demo,2023-03-31,3,27,78
-DEMO_AG,demo,2023-11-01,4,27,80
-DEMO_AG,demo,2024-02-29,5,28,
-DEMO_AG,demo,2024-03-31,2,29,82
-DEMO_RR1,demo,2024-01-01,3,22,76
